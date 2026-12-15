@@ -111,6 +111,7 @@ function spawn(t,X,Z){
  foes.push({t,x:X,z:Z,hp:types[t][1],step:random()*6,wait:0,stun:0,dead:0})
 }
 function reset(){
+ View.reset();
  x=0;z=-9;yaw=pitch=time=phase=charge=kills=crit=xp=tier=cool=reload=hit=hurt=kick=walk=focus=slow=0;
  hp=100;ammo=mags[0];spawnIn=2;foes=[];fx=[];eyeY=1.58;
  spawn(0,-.98,-3.35);spawn(1,-3.45,3);spawn(2,2.6,1.6);say('STAND INSIDE THE GREEN RING')

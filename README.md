@@ -15,6 +15,7 @@ Use a desktop browser with WebGL 2 and hardware acceleration. Select **Deploy** 
 | Fire | Left click or Space |
 | Focus | Right click |
 | Reload | R |
+| Inspect the launcher | V |
 | Pause | Escape |
 | Diagnostics | F3 |
 | Cycle resolution | F4 |
@@ -27,8 +28,13 @@ From the project folder, run `python -m http.server 8000 --bind 127.0.0.1` and o
 - `index.html` and `style.css` contain the menu and canvas layout.
 - `src/renderer.js` sets up WebGL, materials, textures and batched meshes.
 - `src/world.js` defines the level, enemy types, poses and initial state.
+- `src/rig.js` draws instanced 3D parts in camera space.
+- `src/player.js` defines arms, gloves and legs.
+- `src/launcher.js` defines the launcher and energy cell.
+- `src/animation.js` blends locomotion, recoil, focus, inspection and reload poses.
 - `src/game.js` handles simulation, combat and rendering.
 - `src/interface.js` contains the HUD, controls and animation loop.
-- `assets/` contains the original AI-generated cover, texture sheets and first-person artwork.
+- `assets/` contains the original AI-generated cover and texture sheets.
 
-The four scripts share a browser context and load in the order listed. Keep all asset URLs relative so the game runs under the repository path.
+The scripts share a browser context and load in the order listed. Keep all asset URLs relative so the game runs under the repository path.
+`node tests/animation.cjs` runs animation and combat transition tests without a browser.

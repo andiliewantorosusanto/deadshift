@@ -8,7 +8,7 @@ function damage(e,d){
 }
 function loadMag(){if(!reload&&ammo<mags[tier]){reload=1.22;sound(350,82,.19,.18)}}
 function shoot(){
- cool=[.205,.145,.117,.094][tier];kick=1;ammo--;sound(147,36,.23,.35);sound(0,0,.14,.16,true);
+ cool=[.205,.145,.117,.094][tier];View.age=0;kick=1;ammo--;sound(147,36,.23,.35);sound(0,0,.14,.16,true);
  let best=80,target,weak;
  function test(e,pos,r,isWeak){
  let X=pos[0]-x,Y=pos[1]-eyeY,Z=pos[2]-z,l=X*sin(yaw)+Z*cos(yaw),d=l*cos(pitch)+Y*sin(pitch);
@@ -47,9 +47,16 @@ function step(dt){
  pitch=clamp(pitch+dt*1.2*((keys.ArrowUp?1:0)-(keys.ArrowDown?1:0)),-1.29,1.29);
  let u=(keys.KeyD?1:0)-(keys.KeyA?1:0),v=(keys.KeyW?1:0)-(keys.KeyS?1:0),speed=(aim?2.7:keys.ShiftLeft?6.2:4.25)*dt/max(1,hypot(u,v));
  x=clamp(x+(v*sin(yaw)+u*cos(yaw))*speed,-11.9,11.9);z=clamp(z+(v*cos(yaw)-u*sin(yaw))*speed,-12.3,12.3);
+ View.update(dt,!!(u||v));
  if(u||v)walk+=speed*2.6;
  eyeY=1.58+.026*sin(walk*2);
- if(reload){reload=max(0,reload-dt);if(!reload){ammo=mags[tier];sound(120,530,.14,.15)}}
+ if(reload){
+  const before=reload;
+  reload=max(0,reload-dt);
+  if(before>.922&&reload<=.922)sound(440,102,.094,.21);
+  if(before>.316&&reload<=.316){sound(164,68,.16,.28);sound(0,0,.09,.09,true)}
+  if(before>.211&&reload<=.211)sound(240,777,.175,.09);
+  if(!reload){ammo=mags[tier];sound(120,530,.14,.15)}}
  if((fire||keys.Space)&&!reload&&cool<=0)shoot();
  spawnIn-=dt;
  if(spawnIn<=0){
@@ -77,11 +84,6 @@ function step(dt){
  phase++;charge=0;hp=min(100,hp+35);say('RELAY ONLINE   /   +35 HEALTH');sound(245,840,.55,.2)
  }}
 }
-function weapon(){
- gl.uniform4f(U('move'),kick,sin(PI*reload/1.22),focus,walk+.14*sin(time*2.1));
- gl.uniform1f(U('aspect'),W/H);gl.uniform1f(U('evolution'),tier);
- part(6,0,0,0,1,1,1,white)
-}
 function resize(){
  W=innerWidth;H=innerHeight;
  let dpi=min(2,devicePixelRatio||1);
@@ -108,5 +110,5 @@ function render(){
  if(d>-2 && abs(u*cos(yaw)-v*sin(yaw))<3+(max(d,0)+2)*W/(2*F))zombie(e)
  }
  for(let f of fx)box(...f.p,.042,.042,.084,f.c,f.life*13,f.life*17,f.c===orange||f.c===white?2:0);
- draw(false);gl.clear(gl.DEPTH_BUFFER_BIT);gl.uniform2f(U('lens'),1.5*H/W,1.5);weapon();draw(true);hud(gx,gz)
+ drawLegs();draw();gl.clear(gl.DEPTH_BUFFER_BIT);View.render();hud(gx,gz)
 }

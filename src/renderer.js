@@ -12,7 +12,7 @@ compile(gl.VERTEX_SHADER,`
 layout(location=0)in vec3 v;layout(location=1)in vec3 n;
 layout(location=2)in vec3 pos;layout(location=3)in vec3 size;
 layout(location=4)in vec4 col;layout(location=5)in vec4 rot;
-uniform vec4 move;uniform float aspect;uniform vec3 eye;uniform vec4 view;uniform vec2 lens;uniform bool hand;
+uniform vec3 eye;uniform vec4 view;uniform vec2 lens;
 out vec3 P,N,Q;out vec3 local;out vec4 C;
 vec3 turn(vec3 a){
  vec2 b=vec2(a.y*rot.w-a.z*rot.z,a.y*rot.z+a.z*rot.w);
@@ -21,25 +21,13 @@ vec3 turn(vec3 a){
 void main(){
  local=v;P=turn(v*size)+pos;N=turn(normalize(n/size));C=col;
  vec3 d=P-eye;float z=dot(d.xz,view.xy);
- Q=hand?P:vec3(dot(d.xz,vec2(view.y,-view.x)),d.y*view.w-z*view.z,z*view.w+d.y*view.z);
+ Q=vec3(dot(d.xz,vec2(view.y,-view.x)),d.y*view.w-z*view.z,z*view.w+d.y*view.z);
  gl_Position=vec4(Q.xy*lens,Q.z*1.001-.061,Q.z);
- if(hand){
- vec2 uv=v.xy;
- float z0=.29+.57*(1.-uv.y)+.15*(.42-uv.x)-.067*exp(-24.*pow(abs(uv.y-uv.x*.62),2.));
- vec2 offset=vec2((uv.x-.201)*1.5,-(uv.y-.074))*.523;
- float dip=move.y;
- float rot=move.x*.083-dip*.54;
- vec3 p=vec3((offset+vec2(.061-move.z*.061,-.102+move.z*.036))*z0,z0);
- p.z-=move.x*.048;
- p.xy=mat2(cos(rot),sin(rot),-sin(rot),cos(rot))*p.xy;
- p.xy+=vec2(.006*sin(move.w)+dip*.061,-.005*cos(move.w*2.)+.024*move.x-.4*dip);
- gl_Position=vec4(p.x*2./aspect,p.y*2.,0.,p.z);
- }
 }`);
 compile(gl.FRAGMENT_SHADER,`
-in vec3 P,N,Q;in vec4 C;uniform bool hand;uniform float shot;uniform vec3 goal;out vec4 outCol;
+in vec3 P,N,Q;in vec4 C;uniform float shot;uniform vec3 goal;out vec4 outCol;
 in vec3 local;
-uniform sampler2D works, flesh,toolMap;uniform float evolution;
+uniform sampler2D works, flesh;
 uniform vec3 eye;
 uniform vec2 bodies[38];uniform int count;
 vec3 tile(sampler2D atlas,vec2 uv,vec2 offset){
@@ -48,16 +36,6 @@ vec3 tile(sampler2D atlas,vec2 uv,vec2 offset){
 }
 float sq(vec2 p){return dot(p,p);}
 void main(){
- if(hand){
- vec4 paint=texture(toolMap,local.xy);
- if(paint.a<.2)discard;
- float power=exp(-sq((local.xy-vec2(.516,.238))*vec2(13.,27.)));
- vec3 charge=mix(vec3(.85,.26,.01),vec3(.18,.62,.94),step(1.,evolution));
- if(evolution>=2.)charge=evolution>2.?vec3(.87,.53,.21):vec3(1.,.12,.03);
- vec3 color=paint.rgb*(vec3(.72,.79,.84)+shot*vec3(1.5,.68,.2)*(1.-local.y));
- color+=charge*power*(.19+evolution*.19);
- outCol=vec4(color,1.);return;
- }
  vec3 n=normalize(N),V=normalize(eye-P);
  float dist=length(Q),id=-C.a;
  vec3 base=C.rgb;
@@ -144,15 +122,11 @@ function textureMap(src,unit,name){
  img.src=src;return img
 }
 const environment=textureMap('assets/materials.png',0,'works'),character=textureMap('assets/infected.png',1,'flesh');
-const model=textureMap('assets/launcher.png',2,'toolMap');
 const coords=new Float32Array(76);
 function mesh(kind){
  let data=[];
  function quad(a,b,c,d){data.push(...a,...b,...c,...c,...d,...a)}
- if(kind===6){
- function uv(i,j){return [i/48,j/32,1,0,0,1]}
- for(let i=0;i<48;i++)for(let j=0;j<32;j++)quad(uv(i,j),uv(i+1,j),uv(i+1,j+1),uv(i,j+1))
- }else if(!kind){
+if(!kind){
  for(let i=0;i<3;i++)for(let s of [-1,1]){
  function pt(x,y){let n=[0,0,0];n[i]=s;let p=n.slice();p[(i+1)%3]=x;p[(i+2)%3]=y;return [...p,...n]}
  quad(pt(-1,-1),pt(1,-1),pt(1,1),pt(-1,1))}
@@ -184,7 +158,7 @@ function mesh(kind){
  let b=buffer();attr(2,3,14,0);attr(3,3,14,3);attr(4,4,14,6);attr(5,4,14,10);
  return {vao,b,count:data.length/6,a:new Float32Array(14*12000),i:0,static:0}
 }
-const batches=[0,1,2,3,4,5,6].map(mesh);
+const batches=[0,1,2,3,4,5].map(mesh);
 function part(k,x,y,z,w,t,d,c,yaw=0,pitch=0,lit=0){
  let b=batches[k],a=b.a,i=b.i;
  a[i++]=x;a[i++]=y;a[i++]=z;a[i++]=w/2;a[i++]=t/2;a[i++]=d/2;
@@ -192,8 +166,7 @@ function part(k,x,y,z,w,t,d,c,yaw=0,pitch=0,lit=0){
  a[i++]=sin(yaw);a[i++]=cos(yaw);a[i++]=sin(pitch);a[i++]=cos(pitch);b.i=i
 }
 let instances=0;
-function draw(hand){
- gl.uniform1i(U('hand'),hand);
+function draw(){
  for(let b of batches){
  if(b.i){gl.bindVertexArray(b.vao);gl.bindBuffer(gl.ARRAY_BUFFER,b.b);gl.bufferData(gl.ARRAY_BUFFER,b.a.subarray(0,b.i),gl.DYNAMIC_DRAW);gl.drawArraysInstanced(gl.TRIANGLES,0,b.count,b.i/14);instances+=b.i/14}
  b.i=0}

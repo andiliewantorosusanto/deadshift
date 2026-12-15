@@ -35,8 +35,9 @@ function hud(gx,gz){
  if(hypot(l,d)<5&&d<hypot(l,d)*.78){
  let a=atan2(l,d);h.strokeStyle=hot;h.lineWidth=3;h.beginPath();h.arc(cx,cy,93,a-1.67,a-1.47);h.stroke()
  }}
- if(kick>.62){
- let X=cx+H*(.061-.061*focus),Y=cy+H*(.102-.036*focus-.032*kick),r=H*.187*kick;
+ if(View.flash>.01){
+ let [mx,my,mz]=View.muzzle;
+ let X=cx+.82*H*mx/mz,Y=cy-.82*H*my/mz,r=H*.167*View.flash;
  let burn=h.createRadialGradient(X,Y,0,X,Y,r);
  burn.addColorStop(0,'#ffffee');burn.addColorStop(.15,'#ffce74ee');burn.addColorStop(.44,'#ff8e3444');burn.addColorStop(1,'#ff790000');
  h.fillStyle=burn;h.fillRect(X-r,Y-r,r*2,r*2)
@@ -63,9 +64,10 @@ document.onpointerlockchange=()=>{if(!document.pointerLockElement)pause()};
 onblur=pause;oncontextmenu=e=>e.preventDefault();
 onmousedown=e=>{if(!playing)return;if(!document.pointerLockElement)ui.requestPointerLock?.()?.catch(()=>{});if(e.button===0)fire=true;if(e.button===2)aim=true};
 onmouseup=e=>{if(!e.button)fire=false;if(e.button===2)aim=false};
-onmousemove=e=>{if(playing){let m=.0021*(1-focus*.38);yaw+=e.movementX*m;pitch=clamp(pitch-e.movementY*m,-1.29,1.29)}};
+onmousemove=e=>{if(playing){View.look(e.movementX,e.movementY);let m=.0021*(1-focus*.38);yaw+=e.movementX*m;pitch=clamp(pitch-e.movementY*m,-1.29,1.29)}};
 onkeydown=e=>{
  if(!playing)return;keys[e.code]=true;if(e.repeat)return;
+ if(e.code==='KeyV'&&!reload&&!fire&&!keys.Space&&!aim&&!View.inspect)View.inspect=1.96;
  if(e.code==='KeyR')loadMag();if(e.code==='Escape')pause();
  if(['F3','F4','F6'].includes(e.code))e.preventDefault();
  if(e.code==='F3')debug=!debug;
@@ -83,5 +85,5 @@ function tick(now){
  requestAnimationFrame(tick)
 }
 $('start').disabled=true;
-Promise.all([environment,character,model].map(im=>im.decode())).then(()=>{$('start').disabled=false;$('start').textContent='Deploy   →'}).catch(()=>{$('err').textContent='Could not load the game assets. Refresh the page to retry.'});
+Promise.all([environment,character].map(im=>im.decode())).then(()=>{$('start').disabled=false;$('start').textContent='Deploy   →'}).catch(()=>{$('err').textContent='Could not load the game assets. Refresh the page to retry.'});
 requestAnimationFrame(tick)
