@@ -27,7 +27,7 @@ void main(){
 compile(gl.FRAGMENT_SHADER,`
 in vec3 P,N,Q;in vec4 C;uniform float shot;uniform vec3 goal;out vec4 outCol;
 in vec3 local;
-uniform sampler2D works, flesh;
+uniform sampler2D works, flesh, faces, clothes;
 uniform vec3 eye;
 uniform vec2 bodies[38];uniform int count;
 vec3 tile(sampler2D atlas,vec2 uv,vec2 offset){
@@ -50,25 +50,30 @@ void main(){
  if(abs(abs(P.x)-3.)<.055 && fract(P.z*.32)<.72 && floorTex.r>.27)base*=vec3(1.55,1.22,.64);
  }else if(id==2.){
  base=tile(works,uv/5.4,vec2(.5,0))*.94;
- }else if(id==3.||id==4.){
- vec3 face=tile(flesh,front,vec2(id==3.?0.:.5,0.));
- base=mix(tile(flesh,front,vec2(0.,.5)),face,smoothstep(.05,.52,local.z));
+ }else if(id>=10.&&id<18.){
+  float f=mod(id-10.,4.);
+  vec2 offset=vec2(mod(f,2.),floor(f*.5))*.5;
+  vec2 faceUV=vec2(.5-local.x*.445,.442-local.y*.562);
+  vec3 face=tile(faces,clamp(faceUV,.006,.994),offset);
+  vec3 scalp=tile(flesh,front,vec2(0.,.5))*C.rgb*1.44;
+  base=mix(scalp,face,smoothstep(.0,.5,local.z));
+  base=mix(base,vec3(dot(base,vec3(.27,.62,.11))),.21)*vec3(.91,.99,1.);
+  wet=.14;
+ }else if(id>=24.){
+  float f=id-24.;
+  vec2 offset=vec2(mod(f,2.),floor(f*.5))*.5;
+  vec2 uvSleeve=vec2(.089+.063*local.x,.49-.245*local.y);
+  vec3 cloth=tile(clothes,uvSleeve,offset);
+  base=mix(cloth,C.rgb,.26);
+ }else if(id>=20.){
+  float f=id-20.;
+  vec2 offset=vec2(mod(f,2.),floor(f*.5))*.5;
+  vec3 clothing=tile(clothes,vec2(.5-.48*local.x,.5-.49*local.y),offset);
+  base=mix(C.rgb*.63,clothing,smoothstep(-.15,.47,local.z));
  }else if(id==5.){
- base=tile(flesh,front,vec2(0.,.5))*.89;
- }else if(id==6.){
- base=tile(flesh,front,vec2(.5))*mix(vec3(.72),C.rgb*4.,.52);
- }else if(id==7.){
- base=tile(works,front,vec2(.5))*(.4+C.rgb*2.3);
- }else if(id==8.){
- vec3 tissue=tile(flesh,front,vec2(0.,.5));
- float veins=tile(works,front*.63,vec2(0.)).r;
- float pores=smoothstep(.22,.52,.53*veins+.47*tissue.r);
- float fres=pow(max(0.,dot(n,V)),2.);
- float heat=clamp((pores*.89+.21)*fres,0.,1.)*C.r;
- vec3 crust=vec3(.21,.049,.028)*tissue;
- vec3 lava=mix(vec3(.73,.081,.008),vec3(1.,.74,.25),smoothstep(.52,.98,heat));
- outCol=vec4(mix(crust,lava,smoothstep(.12,.49,heat))+.16*pow(max(0.,dot(n,normalize(V+vec3(-.45,.61,.2)))),16.),1.);
- return;
+  base=tile(flesh,front,vec2(0.,.5))*C.rgb*vec3(1.27,1.42,1.51);
+ }else if(id==7.||id==9.){
+  base=tile(works,front,vec2(.5))*C.rgb*2.39;
  }else if(C.a==0.){
  vec3 metal=tile(works,uv*.54,vec2(0.,.5));
  base=base*(.38+metal*3.35);
@@ -102,6 +107,10 @@ void main(){
  light*=.58+.42*smoothstep(-.1,1.35,P.y);
  if(id>=3.&&id<=7.)light+=vec3(.2,.27,.32)*rim;
  vec3 color=base*(light+shot*vec3(2.,1.,.4)/(1.+dist*.35)+max(C.a,0.))+shine*wet*.51;
+ if(id>=10.&&id<18.){
+  color+=base*vec3(.14,.17,.19);
+  if(id>=14.)color+=vec3(.99,.49,.18)*smoothstep(.035,.61,rim)*(.61+.33*smoothstep(2.,10.,dist));
+ }
  vec3 fog=mix(vec3(.095,.131,.15),vec3(.225,.267,.29),smoothstep(-.15,.53,Q.y/dist));
  float haze=1.-exp(-dist*dist*.00155);
  outCol=vec4(mix(color,fog,haze),1.);
@@ -122,6 +131,7 @@ function textureMap(src,unit,name){
  img.src=src;return img
 }
 const environment=textureMap('assets/materials.png',0,'works'),character=textureMap('assets/infected.png',1,'flesh');
+const portraits=textureMap('assets/portraits.png',2,'faces'),uniforms=textureMap('assets/wardrobe.png',3,'clothes');
 const coords=new Float32Array(76);
 function mesh(kind){
  let data=[];
@@ -136,9 +146,9 @@ if(!kind){
  let a=i*2*PI/slices,b=(j/m-.5)*PI,y=sin(b),r=kind===2?1:cos(b);
  let X=sin(a),Z=cos(a),px=r*X,pz=r*Z;
  if(kind===3){
- px*=.94+.13*y;
- pz*=1.+.09*y;
- if(Z>0)pz+=.14*Math.exp(-px*px*45-((y+.13)**2)*21)-.052*Math.exp(-((abs(px)-.32)**2+(y-.09)**2)*38);
+ px*=.945+.098*y;
+ pz*=1.+.035*y;
+ if(Z>0)pz+=.085*Math.exp(-px*px*45-((y+.086)**2)*28)-.052*Math.exp(-((abs(px)-.37)**2+(y-.18)**2)*38);
  }
  if(kind===4||kind===5){
  y=j/m*2-1;

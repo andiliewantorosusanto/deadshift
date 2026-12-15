@@ -51,22 +51,11 @@ function shoot(){
 }
 function resolveAttack(melee){
  let best=melee?2.13:80,target,weak;
- function test(e,pos,r,isWeak){
- let X=pos[0]-x,Y=pos[1]-eyeY,Z=pos[2]-z,l=X*sin(yaw)+Z*cos(yaw),d=l*cos(pitch)+Y*sin(pitch);
- if(d<=0)return;
- if(melee)r+=.105;
- let m=X*X+Y*Y+Z*Z-d*d;
- if(m<r*r&&d-Math.sqrt(r*r-m)<best){best=d-Math.sqrt(r*r-m);target=e;weak=isWeak}
- }
+ const ray=[sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch)];
+ const origin=[x,eyeY,z];
  for(let e of foes)if(!e.dead){
- let {weak:w,point,s}=pose(e);
- test(e,point(0,1.68,.14),.2*s,false);
- test(e,point(0,1.29,.06),.343*s,false);
- test(e,point(0,.93,.03),(e.t===3?.41:.29)*s,false);
- for(let j of [-1,1]){
- test(e,point(j*.15,.58,.04),.194*s,false);test(e,point(j*.15,.245,0),.18*s,false);
- test(e,point(j*.34,1.29,.18),.15*s,false)}
- test(e,w,.21*s,true)
+  const result=traceInfected(e,origin,ray,melee);
+  if(result&&result.distance<best){best=result.distance;target=e;weak=result.head}
  }
  if(target){
  let e=target,w=pose(e).weak;hit=.2;critHit=weak;
@@ -119,8 +108,9 @@ function step(dt){
  for(let e of foes){
  if(e.dead){e.dead+=dt;continue}
  let t=types[e.t],d=hypot(x-e.x,z-e.z)||.001;
- e.wait-=dt;e.stun=max(0,e.stun-dt);e.step+=dt*t[2]*4.4;
- if(d>1.06&&!e.stun){e.x+=(x-e.x)*dt*t[2]/d;e.z+=(z-e.z)*dt*t[2]/d}
+ e.wait-=dt;e.stun=max(0,e.stun-dt);const stride=e.pace*(1-.16*e.limp*sin(e.step));
+ e.step+=dt*(d>1.06?4.45*t[2]*stride:1.5);
+ if(d>1.06&&!e.stun){e.x+=(x-e.x)*dt*t[2]*stride/d;e.z+=(z-e.z)*dt*t[2]*stride/d}
  if(d<1.32&&e.wait<=0&&!e.stun){e.wait=1.22;if(hurt<=0){hp-=t[8];hurt=.47;sound(90,29,.31,.34);if(hp<=0)return finish(false)}}
  for(let o of foes)if(e!==o&&!o.dead){
  let dx=e.x-o.x,dz=e.z-o.z,r=dx*dx+dz*dz;

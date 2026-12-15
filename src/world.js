@@ -89,13 +89,13 @@ for(let z of [-12,-4,4,12]){
  oval(i,5.54,z,.295,.197,.295,0xffbf74,0,0,2.2)
  }}
 for(let b of batches){b.world=b.a.slice(0,b.i);b.i=0}
+// Name, health, pace, height, face index, uniform, build, sleeve tint, damage.
 const types=[
-// name, hp, speed, size, wound x/y/z, clothing, damage
- ['HUSK',90,1.18,1,.081,1.766,.329,0x594638,9],
- ['FERAL',70,2.35,.86,0,1.27,.23,0x532e23,7],
- ['WARDEN',185,.86,1.21,.34,1.44,.17,0x364a53,18],
- ['BLOAT',145,1.1,1.09,0,1.08,.359,0x71703e,13],
- ['REAPER',125,1.85,1.08,-.34,1.42,.18,0x472e39,12]
+ ['HUSK',90,1.18,1,0,0,1,0x747e80,9],
+ ['FERAL',70,2.35,.94,1,1,.89,0x572c31,7],
+ ['WARDEN',185,.86,1.07,3,2,1.14,0x293541,18],
+ ['BLOAT',145,1.1,1.035,2,3,1.36,0x6b6045,13],
+ ['REAPER',125,1.85,1.025,0,1,.94,0x352523,12]
 ];
 let x,z,yaw,pitch,hp,time,phase,charge,spawnIn,foes,fx,kills,crit,xp,tier,ammo,cool,reload,hit,hurt,kick,walk,focus,tip,tipTime,playing=false,debug=false,keys={},fire=false,aim=false,ac,noise,scale=1,W,H,F,eyeY,frames=0,fps=60,stamp=0,slow=0,critHit=false;
 function sound(f,end,d,v,rough=false){
@@ -107,65 +107,13 @@ function say(t){tip=t;tipTime=2}
 function spawn(t,X,Z){
  let a=random()*PI*2,r=12/max(abs(sin(a)),abs(cos(a)));
  if(X==null){X=sin(a)*r;Z=cos(a)*r;if(hypot(X-x,Z-z)<6){X=-X;Z=-Z}}
- foes.push({t,x:X,z:Z,hp:types[t][1],step:random()*6,wait:0,stun:0,dead:0})
+ const variation=random(),skin=t===0&&variation<.32?3:types[t][4];
+ foes.push({t,x:X,z:Z,hp:types[t][1],step:random()*6,wait:0,stun:0,dead:0,
+  skin,variation,limp:random()<.5?-1:1,pace:.88+random()*.22})
 }
 function reset(){
  View.reset();
  x=0;z=-9;yaw=pitch=time=phase=charge=kills=crit=xp=tier=cool=reload=hit=hurt=kick=walk=focus=slow=0;
  hp=100;Impact.reset();spawnIn=2;foes=[];fx=[];eyeY=1.58;
  spawn(0,-.98,-3.35);spawn(1,-3.45,3);spawn(2,2.6,1.6);say('STAND INSIDE THE GREEN RING')
-}
-function pose(e){
- let t=types[e.t],a=atan2(x-e.x,z-e.z),s=t[3],bob=.024*abs(sin(e.step)),fall=min(1,e.dead*(e.ruptured?3.8:2.4)),lean=fall*1.54+e.stun*.9;
- function point(u,v,w){
- let tilt=max(0,v-.92),shift=tilt*(.075*sin(e.step+.7)+.049*sin(e.step*.39));
- u+=shift;
- w+=tilt*(.14+.068*cos(e.step*2)+(e.t===1?.25:0));
- v-=tilt*(e.t===1?.135:.043);
- let l=(w*cos(lean)-v*sin(lean))*s;
- return [e.x+u*s*cos(a)+l*sin(a),.06+(v*cos(lean)+w*sin(lean)+bob)*s,e.z-u*s*sin(a)+l*cos(a)]
- }
- return {a,s,lean,point,weak:point(t[4],t[5],t[6])}
-}
-function zombie(e){
- const {a,s,lean,point,weak}=pose(e),t=types[e.t],cloth=t[7],skin=0x958879,sw=sin(e.step);
- const reach=Math.sin(PI*clamp((1.22-e.wait)*2.3,0,1)),heavy=e.t===3;
- function limb(u,v,w,r,l,d,c,p=0,k=1,id=0){part(k,...point(u,v,w),r*s,l*s,d*s,c,a,p-lean,-id)}
- limb(0,1.196,.066,heavy?.78:.543,.739,heavy?.61:.337,cloth,.129,4,6);
- limb(0,.847,.006,heavy?.59:.438,.238,.329,iron,.04,1,7);
- limb(0,.905,.019,heavy?.627:.447,.079,.347,black,0,2);
- limb(0,1.525,.133,.185,.249,.187,skin,.41,5,5);
- limb(0,1.688,.201,.274,.346,.316,skin,.092+.14*sw,3,e.t%2?4:3);
- for(let ear of [-1,1])limb(ear*.126,1.679,.188,.041,.082,.062,skin,.23,1,5);
- if(e.t===2){
- limb(0,1.831,.156,.364,.176,.385,iron,.09);
- limb(0,1.792,.188,.395,.042,.43,iron,.09,2);
- limb(0,1.303,.189,.509,.396,.167,iron,.09,4,7);
- }
- if(e.t===4)for(let j=-2;j<=2;j++)limb(j*.091,1.56,-.11,.083,.56-.052*abs(j),.089,0x442519,-.54,5,7);
- for(let j of [-1,1]){
- let swing=j*sw*.39,arm=.48+reach*.94-swing*.94+(j===1?.39:-.23)+.13*cos(e.step*.5);
- let side=j*(heavy?.371:.286),ys=1.385+j*.047*sw;
- limb(side*.87,ys,.075,.203,.228,.235,cloth,.27,1,7);
- limb(side,ys-.17*cos(arm),.06+.17*sin(arm),.162,.409,.182,cloth,-arm,5,7);
- let y=ys-.34*cos(arm),q=.06+.34*sin(arm),b=arm+.46+.25*cos(e.step+j);
- limb(side,y,q,.138,.148,.143,cloth,0,1,7);
- limb(side,y+.028*cos(arm),q-.028*sin(arm),.169,.092,.18,cloth,-arm,2,7);
- limb(side,y-.15*cos(b),q+.15*sin(b),.121,.339,.133,skin,-b,5,5);
- limb(side,y-.33*cos(b),q+.33*sin(b),.101,.144,.082,skin,-b,1,5);
- for(let i=-1;i<=2;i++)limb(side+i*.024,y-.423*cos(b),q+.423*sin(b),.024,.102-.012*abs(i),.027,skin,-b+.29,1,5);
- let k=.858-.386*cos(swing),w=.386*sin(swing),p=swing-.11-.51*max(0,-j*cos(e.step));
- limb(j*.116,.862-.194*cos(swing),w*.5,.215,.468,.223,iron,-swing,5,7);
- limb(j*.116,k,w,.164,.186,.186,iron,-p,1,7);
- limb(j*.116,k-.202*cos(p),w+.202*sin(p),.153,.432,.166,iron,-p,5,7);
- limb(j*.116,.028+.162*max(0,-j*cos(e.step)),w+.423*sin(p)+.052,.162,.168,.304,black,-p*.55)
- }
- if(!e.dead){
- let r=e.t===0?.083:.119,glow=1.16+.22*sin(time*4+e.step);
- oval(...weak,r*2*s,r*1.83*s,r*1.73*s,0xff530d,a,0,-8);
- for(let j=0;j<13;j++){
- let angle=j*2.4,rad=r*(.48+j*.053);
- part(1,...point(t[4]+rad*sin(angle),t[5]+rad*cos(angle),t[6]+.055),s*r*(.21+.27*abs(sin(j))),s*r*.65,s*r*.49,j%3===0?0xda9b32:0x701803,a,angle,-8)
- }
- }
 }

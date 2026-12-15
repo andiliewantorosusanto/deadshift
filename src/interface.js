@@ -36,7 +36,6 @@ function hud(gx,gz){
  let [u,v,w]=pose(e).weak;u-=x;w-=z;v-=eyeY;let d=u*sin(yaw)+w*cos(yaw),l=u*cos(yaw)-w*sin(yaw),q=d*cos(pitch)+v*sin(pitch);
  if(q>0.2){
  let px=cx+l*F/q,py=cy-(v*cos(pitch)-d*sin(pitch))*F/q,r=min(100,F*.31/q);
- let glow=h.createRadialGradient(px,py,0,px,py,r);glow.addColorStop(0,'#ff931f58');glow.addColorStop(1,'#ff450000');h.fillStyle=glow;h.fillRect(px-r,py-r,2*r,2*r);
  if(debug&&hypot(px-cx,py-cy)<r*.9)txt(types[e.t][0],cx,cy-54,12,hot,'center')
  }
  if(hypot(l,d)<5&&d<hypot(l,d)*.78){
@@ -63,7 +62,7 @@ function hud(gx,gz){
   h.restore();
   h.save();h.globalAlpha=alpha;
   let bump=12*Math.exp(-u*22);
-  let label='RUPTURE'+(Impact.chain>1?'  ×'+Impact.chain:'');
+  let label='HEADSHOT'+(Impact.chain>1?'  ×'+Impact.chain:'');
   txt(label,cx,cy+57+bump,16,hot,'center');
   if(Impact.multi>1)txt(Impact.multi+' DOWN',cx,cy+76,13,paper,'center');
   h.restore()
@@ -77,7 +76,7 @@ function overlay(t,msg,action){
  playing=false;fire=aim=false;keys={};$('title').textContent=t;$('brief').textContent=msg;$('start').textContent=action+'    →';$('menu').style.display='flex';if(document.pointerLockElement)document.exitPointerLock()
 }
 let paused=false;
-function finish(win){paused=false;overlay(win?'EXTRACTED':'OVERRUN',kills+' kills · '+crit+' ruptures · '+Math.floor(time)+' seconds. '+(win?'Kiln 09 is back online.':'Keep moving and aim for the orange wounds.'),'Retry')}
+function finish(win){paused=false;overlay(win?'EXTRACTED':'OVERRUN',kills+' kills · '+crit+' ruptures · '+Math.floor(time)+' seconds. '+(win?'Kiln 09 is back online.':'Keep moving and aim for the head.'),'Retry')}
 function pause(){if(playing){paused=true;overlay('PAUSED','Progress saved for this run. Return to the green ring to continue charging.','Resume')}}
 $('start').onclick=()=>{
  if(!ac){ac=new AudioContext();noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);let a=noise.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=random()*2-1}
@@ -114,5 +113,5 @@ function tick(now){
  requestAnimationFrame(tick)
 }
 $('start').disabled=true;
-Promise.all([environment,character].map(im=>im.decode())).then(()=>{$('start').disabled=false;$('start').textContent='Deploy   →'}).catch(()=>{$('err').textContent='Could not load the game assets. Refresh the page to retry.'});
+Promise.all([environment,character,portraits,uniforms].map(im=>im.decode())).then(()=>{$('start').disabled=false;$('start').textContent='Deploy   →'}).catch(()=>{$('err').textContent='Could not load the game assets. Refresh the page to retry.'});
 requestAnimationFrame(tick)

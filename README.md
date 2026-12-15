@@ -2,7 +2,7 @@
 
 [Play in your browser](https://andiliewantorosusanto.github.io/deadshift/)
 
-A single-player survival shooter set in Kiln 09. Stand inside each relay ring to charge it, then hold the extraction pad. Orange wounds trigger a rupture that damages nearby enemies and advances the shared arsenal tier. Chain ruptures within 1.55 seconds for a streak. Each firearm keeps its own ammo count when you switch.
+A single-player survival shooter set in Kiln 09. Stand inside each relay ring to charge it, then hold the extraction pad. The head is the only weak point for every enemy. Normal infected have a warm rim light around the head. Headshots trigger a rupture that damages nearby enemies and advances the shared arsenal tier. Chain ruptures within 1.55 seconds for a streak. Each firearm keeps its own ammo count when you switch.
 
 ## Controls
 
@@ -29,6 +29,7 @@ From the project folder, run `python -m http.server 8000 --bind 127.0.0.1` and o
 - `index.html` and `style.css` contain the menu and canvas layout.
 - `src/renderer.js` sets up WebGL, materials, textures and batched meshes.
 - `src/world.js` defines the level, enemy types, poses and initial state.
+- `src/infected.js` contains the gait, appearance and animated hit volumes.
 - `src/rig.js` draws instanced 3D parts in camera space.
 - `src/player.js` defines arms, gloves and legs.
 - `src/equipment.js` draws the four weapon models and their moving parts.
@@ -39,3 +40,5 @@ From the project folder, run `python -m http.server 8000 --bind 127.0.0.1` and o
 
 The scripts share a browser context and load in the order listed. Keep all asset URLs relative so the game runs under the repository path.
 `node tests/animation.cjs` runs animation and combat transition tests without a browser.
+
+Run `node tests/infected.cjs` to check moving head and body hits for all five types.
