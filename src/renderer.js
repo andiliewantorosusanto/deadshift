@@ -27,7 +27,7 @@ void main(){
 compile(gl.FRAGMENT_SHADER,`
 in vec3 P,N,Q;in vec4 C;uniform float shot;uniform vec3 goal;out vec4 outCol;
 in vec3 local;
-uniform sampler2D works, flesh, faces, clothes;
+uniform sampler2D works, flesh, clothes;
 uniform vec3 eye;
 uniform vec2 bodies[38];uniform int count;
 vec3 tile(sampler2D atlas,vec2 uv,vec2 offset){
@@ -50,28 +50,6 @@ void main(){
  if(abs(abs(P.x)-3.)<.055 && fract(P.z*.32)<.72 && floorTex.r>.27)base*=vec3(1.55,1.22,.64);
  }else if(id==2.){
  base=tile(works,uv/5.4,vec2(.5,0))*.94;
- }else if(id>=10.&&id<18.){
-  float f=mod(id-10.,4.);
-  vec2 offset=vec2(mod(f,2.),floor(f*.5))*.5;
-  vec2 faceUV=vec2(.5-local.x*.445,.442-local.y*.562);
-  vec3 face=tile(faces,clamp(faceUV,.006,.994),offset);
-  vec3 scalp=tile(flesh,front,vec2(0.,.5))*C.rgb*1.44;
-  base=mix(scalp,face,smoothstep(.0,.5,local.z));
-  base=mix(base,vec3(dot(base,vec3(.27,.62,.11))),.21)*vec3(.91,.99,1.);
-  wet=.14;
- }else if(id>=24.){
-  float f=id-24.;
-  vec2 offset=vec2(mod(f,2.),floor(f*.5))*.5;
-  vec2 uvSleeve=vec2(.089+.063*local.x,.49-.245*local.y);
-  vec3 cloth=tile(clothes,uvSleeve,offset);
-  base=mix(cloth,C.rgb,.26);
- }else if(id>=20.){
-  float f=id-20.;
-  vec2 offset=vec2(mod(f,2.),floor(f*.5))*.5;
-  vec3 clothing=tile(clothes,vec2(.5-.48*local.x,.5-.49*local.y),offset);
-  base=mix(C.rgb*.63,clothing,smoothstep(-.15,.47,local.z));
- }else if(id==5.){
-  base=tile(flesh,front,vec2(0.,.5))*C.rgb*vec3(1.27,1.42,1.51);
  }else if(id==7.||id==9.){
   base=tile(works,front,vec2(.5))*C.rgb*2.39;
  }else if(C.a==0.){
@@ -107,10 +85,6 @@ void main(){
  light*=.58+.42*smoothstep(-.1,1.35,P.y);
  if(id>=3.&&id<=7.)light+=vec3(.2,.27,.32)*rim;
  vec3 color=base*(light+shot*vec3(2.,1.,.4)/(1.+dist*.35)+max(C.a,0.))+shine*wet*.51;
- if(id>=10.&&id<18.){
-  color+=base*vec3(.14,.17,.19);
-  if(id>=14.)color+=vec3(.99,.49,.18)*smoothstep(.035,.61,rim)*(.61+.33*smoothstep(2.,10.,dist));
- }
  vec3 fog=mix(vec3(.095,.131,.15),vec3(.225,.267,.29),smoothstep(-.15,.53,Q.y/dist));
  float haze=1.-exp(-dist*dist*.00155);
  outCol=vec4(mix(color,fog,haze),1.);
@@ -131,7 +105,7 @@ function textureMap(src,unit,name){
  img.src=src;return img
 }
 const environment=textureMap('assets/materials.png',0,'works'),character=textureMap('assets/infected.png',1,'flesh');
-const portraits=textureMap('assets/portraits.png',2,'faces'),uniforms=textureMap('assets/wardrobe.png',3,'clothes');
+const uniforms=textureMap('assets/wardrobe.png',3,'clothes');
 const coords=new Float32Array(76);
 function mesh(kind){
  let data=[];

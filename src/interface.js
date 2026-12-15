@@ -113,5 +113,5 @@ function tick(now){
  requestAnimationFrame(tick)
 }
 $('start').disabled=true;
-Promise.all([environment,character,portraits,uniforms].map(im=>im.decode())).then(()=>{$('start').disabled=false;$('start').textContent='Deploy   →'}).catch(()=>{$('err').textContent='Could not load the game assets. Refresh the page to retry.'});
+Promise.all([InfectedModel.ready,...[environment,character,uniforms].map(im=>im.decode())]).then(()=>{$('start').disabled=false;$('start').textContent='Deploy   →'}).catch(()=>{$('err').textContent='Could not load the model or textures. Open the hosted game or use a local HTTP server.'});
 requestAnimationFrame(tick)

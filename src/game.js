@@ -108,10 +108,24 @@ function step(dt){
  for(let e of foes){
  if(e.dead){e.dead+=dt;continue}
  let t=types[e.t],d=hypot(x-e.x,z-e.z)||.001;
- e.wait-=dt;e.stun=max(0,e.stun-dt);const stride=e.pace*(1-.16*e.limp*sin(e.step));
- e.step+=dt*(d>1.06?4.45*t[2]*stride:1.5);
- if(d>1.06&&!e.stun){e.x+=(x-e.x)*dt*t[2]*stride/d;e.z+=(z-e.z)*dt*t[2]*stride/d}
- if(d<1.32&&e.wait<=0&&!e.stun){e.wait=1.22;if(hurt<=0){hp-=t[8];hurt=.47;sound(90,29,.31,.34);if(hp<=0)return finish(false)}}
+ e.wait-=dt;e.stun=max(0,e.stun-dt);e.clock=(e.clock??e.step)+dt;
+ const desired=atan2(x-e.x,z-e.z),delta=desired-(e.heading??desired);
+ e.heading=(e.heading??desired)+atan2(sin(delta),cos(delta))*(1-Math.exp(-dt*6.8));
+ if(e.pending&&e.wait<=.94){
+  e.pending=false;
+  if(d<1.48&&hurt<=0&&!e.stun){
+   hp-=t[8];hurt=.47;sound(90,29,.31,.34);if(hp<=0)return finish(false)
+  }
+ }
+ if(d<1.32&&e.wait<=0&&!e.stun){e.wait=1.22;e.pending=true}
+ const walking=d>1.09&&!e.stun&&!e.pending;
+ e.motion=(e.motion??1)+(Number(walking)-(e.motion??1))*(1-Math.exp(-dt*12));
+ if(walking){
+  const stride=e.pace*(1-.18*e.limp*sin(e.step));
+  const move=min(d-1.06,dt*t[2]*stride);
+  e.step+=2*PI*move/(t[3]*(.976+e.variation*.048));
+  e.x+=sin(e.heading)*move;e.z+=cos(e.heading)*move
+ }
  for(let o of foes)if(e!==o&&!o.dead){
  let dx=e.x-o.x,dz=e.z-o.z,r=dx*dx+dz*dz;
  if(r<.61&&r>.00001){let f=dt*4*(.79/Math.sqrt(r)-1);e.x+=dx*f;e.z+=dz*f}
@@ -148,14 +162,10 @@ function render(){
  let rx=(i*3.731%26)-13+y*.085,rz=(i*8.4823%26)-13;
  box(rx,y,rz,.009,.14,.009,0x778991,1.57,.085,.3)
  }
- for(let e of foes){
- let u=e.x-x,v=e.z-z,d=u*sin(yaw)+v*cos(yaw);
- if(d>-2 && abs(u*cos(yaw)-v*sin(yaw))<3+(max(d,0)+2)*W/(2*F))zombie(e)
- }
  for(let f of fx){
   const bright=f.c===orange||f.c===white;
   let r=bright?.013:.032;
   oval(...f.p,r,r,bright?.135:.063,f.c,atan2(f.v[0],f.v[2]),-atan2(f.v[1],hypot(f.v[0],f.v[2])),bright?2.1:0)
  }
- drawLegs();draw();gl.clear(gl.DEPTH_BUFFER_BIT);View.render();hud(gx,gz)
+ drawLegs();draw();InfectedModel.draw();gl.clear(gl.DEPTH_BUFFER_BIT);View.render();hud(gx,gz)
 }
