@@ -29,8 +29,10 @@ function drawArms(m,cell,grab,cycle){
   digit(right,[.024,y,.021],[-.003,y,.059+(i===0?.022-cycle*.013:0)],[-.048,y,.048],.026)
  }
  digit(right,[.017,.025,-.04],[-.041,.034,-.021],[-.058,.023,.029],.033);
- let palm=mix(point(m,[-.026,-.078,.238]),point(cell,[-.052,-.019,.003]),grab);
- let hand=frame([palm,...m.slice(1)], [0,0,0],-.08*grab,0,-1.21*grab);
+ let grip=slot===2?[-.043,-.105,-.045]:[-.03,-.061,.227];
+ let palm=mix(point(m,grip),point(cell,[-.037,-.146,.021]),grab);
+ if(slot===3)palm=[-.186,-.187+.011*sin(walk),.431];
+ let hand=slot===3?frame(Rig.root,palm,.51,.45,-.8):frame([palm,...m.slice(1)],[0,0,0],-.08*grab,0,-.82*grab);
  let wrist=point(hand,[-.027,-.015,-.046]);
  sleeve([-.205,-.315,.12],wrist);
  part(2,hand,[0,0,0],[.113,.067,.135],leather,2);

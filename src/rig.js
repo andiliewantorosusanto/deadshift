@@ -55,12 +55,25 @@ const Rig=(()=>{
   float key=max(0.,dot(n,cool));
   float fill=max(0.,dot(n,warm));
   vec3 albedo=C.rgb*(.55+grit*1.52);
+  if(C.a==-3.&&a.x>.75){
+   float rib=sin((L.z-L.y*L.y*2.18)*294.);
+   albedo*=.72+.35*smoothstep(-.3,.6,rib);
+  }
+  if(C.a==-1.){
+   float t=uv.y*367.+sin(uv.x*105.+uv.y*75.)*3.+sin(uv.x*315.+uv.y*86.);
+   albedo*=.86+.14*sin(t)+.07*sin(t*2.41)+.13*sin(t*.23);
+  }
   vec3 diffuse=albedo*(vec3(.32,.34,.4)+vec3(.91,1.05,1.22)*key+vec3(.94,.62,.38)*fill);
   float metal=fabric?.12:(C.a==3.?.32:1.);
   vec3 refl=reflect(-v,n);
   vec3 shine=vec3(.55,.7,.82)*pow(max(0.,dot(refl,cool)),14.)+vec3(1.,.62,.29)*pow(max(0.,dot(refl,warm)),16.);
   shine+=vec3(.43,.54,.65)*pow(max(0.,refl.y),8.);
   vec3 light=diffuse+metal*(.24+grit)*(shine+.26*edge)+vec3(.05,.064,.08)*edge;
+  if(C.a==-2.){
+   float facet=smoothstep(-.0003,.0003,L.z);
+   float glint=pow(max(0.,1.-abs(L.y*7.-refl.y*.35)),5.);
+   light=vec3(.7,.78,.86)*(.33+.3*facet+.19*grit+.37*glint+.1*refl.x);
+  }
   if(C.a==2.)light*=.8+.2*sin(uv.x*1850.)*sin(uv.y*1850.);
   if(C.a>=4.)light=C.rgb*(C.a-3.);
   vec3 r=origin-P;
@@ -72,10 +85,20 @@ const Rig=(()=>{
  // Rounded plate, smooth tube, ellipsoid, tapered sleeve and six-sided hardware.
  function geometry(kind){
   const vertices=[];
-  const rounded=kind===0,segments=[24,32,18,32,6][kind];
-  const rings=kind===2?12:kind===3?32:5;
+  const rounded=kind===0,segments=[24,32,18,32,6,4,24,24][kind];
+  const rings=kind>=6?20:kind===5?5:kind===2?12:kind===3?32:5;
   function vertex(i,j){
    let a=i*PI*2/segments,c=cos(a),s=sin(a),u=j/rings,b=(u-.5)*PI;
+   if(kind>=6){
+    let k=Math.floor(i/6),q=(k+(i%6)/5)*PI*.5;
+    let X=cos(q),Z=sin(q),r=kind===6?1.73:.48;
+    let x=(k===0||k===3?.82:-.82)+.18*X,z=(k<2?.87:-.87)+.13*Z;
+    return [x,1-2*u,z+r*u*u,X,u*r*.43*Z,Z]
+   }
+   if(kind===5){
+    let r=[.8,1,1,.83,.52,.004][j],y=[-1,-.72,.26,.59,.831,1][j],q=(i+.5)*PI*.5;
+    return [c*r,y,s*r+.28*max(0,y),cos(q),.16,sin(q)]
+   }
    if(kind===2){let v=[c*cos(b),s*cos(b),sin(b)];return [...v,...v]}
    if(kind===3){
     let f=.86-.22*u+.036*sin(28*u+sin(a*3))+.03*sin(48*u+a*2)+.017*sin(9*a+u);
@@ -100,7 +123,7 @@ const Rig=(()=>{
   let buf=buffer();for(let i=2;i<=7;i++)attr(i,i===7?4:3,19,(i-2)*3);
   return {vao,buf,count:vertices.length/6,data:new Float32Array(19*512),cursor:0}
  }
- const groups=[0,1,2,3,4].map(geometry);
+ const groups=[0,1,2,3,4,5,6,7].map(geometry);
  function part(kind,m,p,size,col,mat=0){
   let g=groups[kind],i=g.cursor,d=g.data;
   d.set(point(m,p),i);d.set(mul(size,.5),i+3);

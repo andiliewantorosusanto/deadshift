@@ -2,7 +2,7 @@
 
 [Play in your browser](https://andiliewantorosusanto.github.io/deadshift/)
 
-A single-player survival shooter set in Kiln 09. Stand inside each relay ring to charge it, then hold the extraction pad. Orange wounds trigger a rupture that damages nearby enemies and speeds up weapon evolution.
+A single-player survival shooter set in Kiln 09. Stand inside each relay ring to charge it, then hold the extraction pad. Orange wounds trigger a rupture that damages nearby enemies and advances the shared arsenal tier. Chain ruptures within 1.55 seconds for a streak. Each firearm keeps its own ammo count when you switch.
 
 ## Controls
 
@@ -15,7 +15,8 @@ Use a desktop browser with WebGL 2 and hardware acceleration. Select **Deploy** 
 | Fire | Left click or Space |
 | Focus | Right click |
 | Reload | R |
-| Inspect the launcher | V |
+| Switch weapons | 1 AK-47, 2 M4, 3 pistol, 4 butterfly knife, or mouse wheel |
+| Inspect the current weapon | V |
 | Pause | Escape |
 | Diagnostics | F3 |
 | Cycle resolution | F4 |
@@ -30,7 +31,7 @@ From the project folder, run `python -m http.server 8000 --bind 127.0.0.1` and o
 - `src/world.js` defines the level, enemy types, poses and initial state.
 - `src/rig.js` draws instanced 3D parts in camera space.
 - `src/player.js` defines arms, gloves and legs.
-- `src/launcher.js` defines the launcher and energy cell.
+- `src/equipment.js` draws the four weapon models and their moving parts.
 - `src/animation.js` blends locomotion, recoil, focus, inspection and reload poses.
 - `src/game.js` handles simulation, combat and rendering.
 - `src/interface.js` contains the HUD, controls and animation loop.

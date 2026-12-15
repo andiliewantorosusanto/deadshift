@@ -98,7 +98,6 @@ const types=[
  ['REAPER',125,1.85,1.08,-.34,1.42,.18,0x472e39,12]
 ];
 let x,z,yaw,pitch,hp,time,phase,charge,spawnIn,foes,fx,kills,crit,xp,tier,ammo,cool,reload,hit,hurt,kick,walk,focus,tip,tipTime,playing=false,debug=false,keys={},fire=false,aim=false,ac,noise,scale=1,W,H,F,eyeY,frames=0,fps=60,stamp=0,slow=0,critHit=false;
-const guns=['CINDER','SCORIA','HELLION','SOLARIS'],mags=[16,22,28,36];
 function sound(f,end,d,v,rough=false){
  if(!ac)return;let a=rough?ac.createBufferSource():ac.createOscillator(),g=ac.createGain();
  if(rough)a.buffer=noise;else{a.type='triangle';a.frequency.value=f;a.frequency.exponentialRampToValueAtTime(end,ac.currentTime+d)}
@@ -113,11 +112,11 @@ function spawn(t,X,Z){
 function reset(){
  View.reset();
  x=0;z=-9;yaw=pitch=time=phase=charge=kills=crit=xp=tier=cool=reload=hit=hurt=kick=walk=focus=slow=0;
- hp=100;ammo=mags[0];spawnIn=2;foes=[];fx=[];eyeY=1.58;
+ hp=100;Impact.reset();spawnIn=2;foes=[];fx=[];eyeY=1.58;
  spawn(0,-.98,-3.35);spawn(1,-3.45,3);spawn(2,2.6,1.6);say('STAND INSIDE THE GREEN RING')
 }
 function pose(e){
- let t=types[e.t],a=atan2(x-e.x,z-e.z),s=t[3],bob=.024*abs(sin(e.step)),fall=min(1,e.dead*2.4),lean=fall*1.54+e.stun*.9;
+ let t=types[e.t],a=atan2(x-e.x,z-e.z),s=t[3],bob=.024*abs(sin(e.step)),fall=min(1,e.dead*(e.ruptured?3.8:2.4)),lean=fall*1.54+e.stun*.9;
  function point(u,v,w){
  let tilt=max(0,v-.92),shift=tilt*(.075*sin(e.step+.7)+.049*sin(e.step*.39));
  u+=shift;
