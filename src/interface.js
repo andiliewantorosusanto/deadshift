@@ -1,0 +1,87 @@
+function hud(gx,gz){
+ let cx=W/2,cy=H/2,teal='#bad9cb',hot='#ec995f',paper='#fff7e8';
+ h.clearRect(0,0,W,H);
+ let grad=h.createRadialGradient(cx,cy,H*.18,cx,cy,W*.64);grad.addColorStop(0,'transparent');grad.addColorStop(1,hurt>0?'rgba(190,20,5,.74)':'rgba(0,6,9,.79)');h.fillStyle=grad;h.fillRect(0,0,W,H);
+ for(let sign of [-1,1])for(let j of [-1,1]){
+ let u=10.9*sign-x,w=11.8*j-z,v=7.6-eyeY,d=u*sin(yaw)+w*cos(yaw),q=d*cos(pitch)+v*sin(pitch);
+ if(q>1){
+ let px=cx+(u*cos(yaw)-w*sin(yaw))*F/q,py=cy-(v*cos(pitch)-d*sin(pitch))*F/q,r=F*4.7/q;
+ let cone=h.createRadialGradient(px,py,0,px,py,r);cone.addColorStop(0,'#e1faffb0');cone.addColorStop(.28,'#b5eaff3a');cone.addColorStop(1,'#84d0ff00');h.fillStyle=cone;h.fillRect(px-r,py-r,2*r,2*r)
+ }}
+ h.shadowColor='#020506';h.shadowBlur=3;
+ function txt(t,u,v,n=14,c=paper,align='left'){h.fillStyle=c;h.font='bold '+n+'px Consolas, monospace';h.textAlign=align;h.fillText(t,u,v)}
+ function bar(u,v,r,p,c){h.fillStyle='#162327';h.fillRect(u,v,r,5);h.fillStyle=c;h.fillRect(u,v,r*clamp(p,0,1),5)}
+ let dx=gx-x,dz=gz-z,dist=hypot(dx,dz),angle=atan2(dx,dz)-yaw,pct=charge/[9,12,14,12][phase];
+ txt(phase<3?'RELAY  0'+(phase+1)+' / 03':'FINAL  /  EVAC',32,40,14,teal);
+ txt(names[phase]+'   '+Math.floor(pct*100)+'%',32,69,22);bar(32,83,218,pct,teal);
+ txt(dist<2.5?'HOLD POSITION':'ENTER THE RING',32,110,13,teal);
+ if(dist>=2.5){
+ let behind=cos(angle)<=0,u=behind?(sin(angle)>0?W-52:52):clamp(cx+F*Math.tan(angle),52,W-52);
+ txt((u<=52?'◀ ':u>=W-52?'▶ ':'◆ ')+Math.ceil(dist)+'m',u,H*.32,16,teal,'center')
+ }
+ txt('✚  '+Math.ceil(hp),32,H-49,28,hp<35?hot:paper);bar(32,H-31,166,hp/100,hot);
+ txt(guns[tier]+'   /   MK '+(tier+1),W-32,H-88,15,hot,'right');txt(reload?'RELOADING':ammo+' / '+mags[tier],W-32,H-47,32,paper,'right');
+ bar(W-202,H-31,170,reload?1-reload/1.22:(xp-[0,6,17,34][tier])/[6,11,17,1][tier],tier===3?teal:hot);
+ if(tier===3&&!reload)bar(W-202,H-31,170,1,teal);
+ if(debug)txt(kills+' DOWN   /   '+crit+' RUPTURES',W-32,41,14,paper,'right');
+ if(tipTime>0&&tip!=='STAND INSIDE THE GREEN RING')txt(tip,cx,H*.22,16,teal,'center');
+ for(let e of foes)if(!e.dead){
+ let [u,v,w]=pose(e).weak;u-=x;w-=z;v-=eyeY;let d=u*sin(yaw)+w*cos(yaw),l=u*cos(yaw)-w*sin(yaw),q=d*cos(pitch)+v*sin(pitch);
+ if(q>0.2){
+ let px=cx+l*F/q,py=cy-(v*cos(pitch)-d*sin(pitch))*F/q,r=min(100,F*.31/q);
+ let glow=h.createRadialGradient(px,py,0,px,py,r);glow.addColorStop(0,'#ff931f58');glow.addColorStop(1,'#ff450000');h.fillStyle=glow;h.fillRect(px-r,py-r,2*r,2*r);
+ if(debug&&hypot(px-cx,py-cy)<r*.9)txt(types[e.t][0],cx,cy-54,12,hot,'center')
+ }
+ if(hypot(l,d)<5&&d<hypot(l,d)*.78){
+ let a=atan2(l,d);h.strokeStyle=hot;h.lineWidth=3;h.beginPath();h.arc(cx,cy,93,a-1.67,a-1.47);h.stroke()
+ }}
+ if(kick>.62){
+ let X=cx+H*(.061-.061*focus),Y=cy+H*(.102-.036*focus-.032*kick),r=H*.187*kick;
+ let burn=h.createRadialGradient(X,Y,0,X,Y,r);
+ burn.addColorStop(0,'#ffffee');burn.addColorStop(.15,'#ffce74ee');burn.addColorStop(.44,'#ff8e3444');burn.addColorStop(1,'#ff790000');
+ h.fillStyle=burn;h.fillRect(X-r,Y-r,r*2,r*2)
+ }
+ h.save();h.translate(cx,cy);h.fillStyle=paper;h.fillRect(-1,-1,2,2);
+ for(let i=0;i<4;i++){h.fillStyle=paper;h.fillRect(6+kick*6,-.65,5,1.3);if(hit>0){h.save();h.rotate(.785);h.fillStyle=critHit?hot:paper;h.fillRect(11,-1.5,12,3);h.restore()}h.rotate(PI/2)}h.restore();
+ if(hit>0&&critHit)txt('RUPTURE',cx,cy+44,16,hot,'center');
+ if(debug){
+ h.fillStyle='#061011df';h.fillRect(20,130,251,127);
+ [fps+' FPS   '+(1000/fps).toFixed(1)+' ms   '+gl.drawingBufferWidth+'x'+gl.drawingBufferHeight,foes.length+' AI   '+instances+' instances',fx.length+' / 280 particles','X '+x.toFixed(1)+'   Z '+z.toFixed(1)+'   XP '+xp,'F4 resolution   F6 +5 foes'].forEach((s,i)=>txt(s,32,152+i*22,13,teal))
+ }
+}
+function overlay(t,msg,action){
+ playing=false;fire=aim=false;keys={};$('title').textContent=t;$('brief').textContent=msg;$('start').textContent=action+'    →';$('menu').style.display='flex';if(document.pointerLockElement)document.exitPointerLock()
+}
+let paused=false;
+function finish(win){paused=false;overlay(win?'EXTRACTED':'OVERRUN',kills+' kills · '+crit+' ruptures · '+Math.floor(time)+' seconds. '+(win?'Kiln 09 is back online.':'Keep moving and aim for the orange wounds.'),'Retry')}
+function pause(){if(playing){paused=true;overlay('PAUSED','Progress saved for this run. Return to the green ring to continue charging.','Resume')}}
+$('start').onclick=()=>{
+ if(!ac){ac=new AudioContext();noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);let a=noise.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=random()*2-1}
+ ac.resume();if(!paused)reset();stamp=performance.now();frames=0;paused=false;playing=true;$('menu').style.display='none';ui.requestPointerLock?.()?.catch(()=>say('ARROWS TO TURN   /   CLICK TO RETRY MOUSE LOCK'))
+};
+document.onpointerlockchange=()=>{if(!document.pointerLockElement)pause()};
+onblur=pause;oncontextmenu=e=>e.preventDefault();
+onmousedown=e=>{if(!playing)return;if(!document.pointerLockElement)ui.requestPointerLock?.()?.catch(()=>{});if(e.button===0)fire=true;if(e.button===2)aim=true};
+onmouseup=e=>{if(!e.button)fire=false;if(e.button===2)aim=false};
+onmousemove=e=>{if(playing){let m=.0021*(1-focus*.38);yaw+=e.movementX*m;pitch=clamp(pitch-e.movementY*m,-1.29,1.29)}};
+onkeydown=e=>{
+ if(!playing)return;keys[e.code]=true;if(e.repeat)return;
+ if(e.code==='KeyR')loadMag();if(e.code==='Escape')pause();
+ if(['F3','F4','F6'].includes(e.code))e.preventDefault();
+ if(e.code==='F3')debug=!debug;
+ if(e.code==='F4'){scale=scale===1?1.25:scale===1.25?.75:1;resize()}
+ if(debug&&e.code==='F6')for(let i=0;i<5&&foes.length<38;i++)spawn(i)
+};
+onkeyup=e=>keys[e.code]=false;
+let last=0;
+function tick(now){
+ let dt=min(.06,(now-last)/1000);last=now;
+ if(playing){
+ frames++;if(now-stamp>650){fps=max(1,Math.round(frames*1000/(now-stamp)));frames=0;stamp=now}
+ step(dt);if(playing)render()
+ }
+ requestAnimationFrame(tick)
+}
+$('start').disabled=true;
+Promise.all([environment,character,model].map(im=>im.decode())).then(()=>{$('start').disabled=false;$('start').textContent='Deploy   →'}).catch(()=>{$('err').textContent='Could not load the game assets. Refresh the page to retry.'});
+requestAnimationFrame(tick)
