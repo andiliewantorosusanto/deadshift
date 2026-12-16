@@ -1,10 +1,4 @@
-const iron=0x30393b,rust=0x753d29,black=0x15191d,white=0xffe9b4,orange=0xff4b0c,mint=0x47ffda;
-
-const box=(...a)=>part(0,...a),oval=(...a)=>part(1,...a),tube=(...a)=>part(2,...a);
-let flashlight=true,storm=0,voltage=1;
-const entries=[],lights=[],wood=0x503528,brass=0x947043,stone=0x887d69;
-let seed=723;
-function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+'use strict';
 function lobby(){
 seed=723;
 box(0,-.12,0,33,.24,33,stone,0,0,-1);
@@ -147,36 +141,13 @@ for(let i=0;i<220;i++){
  box(X,.005+rand()*.006,Z,.06+rand()*.21,.005,.04+rand()*.23,i%6?0x49392b:0x9f9070,rand()*PI)
 }
 }
-function bake(){
- for(let b of batches){b.world=b.a.slice(0,b.i);b.i=0}
-}
-lobby();bake();
-// Name, health, pace, height, face index, uniform, build, sleeve tint, damage.
-const types=[
- ['HUSK',90,1.18,1,0,0,1,0x747e80,9],
- ['FERAL',70,2.35,.94,1,1,.89,0x572c31,7],
- ['WARDEN',185,.86,1.07,3,2,1.14,0x293541,18],
- ['BLOAT',145,1.1,1.035,2,3,1.36,0x6b6045,13],
- ['REAPER',125,1.85,1.025,0,1,.94,0x352523,12]
-];
-let x,z,yaw,pitch,hp,time,spawnIn,foes,fx,kills,crit,ammo,cool,reload,hit,hurt,kick,walk,focus,tip,tipTime,playing=false,debug=false,keys={},fire=false,aim=false,ac,noise,scale=1,W,H,F,eyeY,frames=0,fps=60,stamp=0,slow=0,critHit=false;
-function sound(f,end,d,v,rough=false){
- if(!ac)return;let a=rough?ac.createBufferSource():ac.createOscillator(),g=ac.createGain();
- if(rough)a.buffer=noise;else{a.type='triangle';a.frequency.value=f;a.frequency.exponentialRampToValueAtTime(end,ac.currentTime+d)}
- g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);a.connect(g);g.connect(ac.destination);a.start();a.stop(ac.currentTime+d)
-}
-function say(t){tip=t;tipTime=2}
-function spawn(t,X,Z){
- if(X==null){const choices=entries.filter(([u,v])=>hypot(u-x,v-z)>5&&Hotel.reachable(u,v));
- if(!choices.length)return;
- [X,Z]=choices[Math.floor(random()*choices.length)];X+=rand()*.6-.3;Z+=rand()*.52-.26}
- const variation=random(),skin=t===0&&variation<.32?3:types[t][4];
- foes.push({t,x:X,z:Z,hp:types[t][1],step:random()*6,wait:0,stun:0,dead:0,
-  skin,variation,limp:random()<.5?-1:1,pace:.88+random()*.22})
-}
-function reset(){
- View.reset();flashlight=true;
- x=0;z=-13.45;yaw=pitch=time=kills=crit=cool=reload=hit=hurt=kick=walk=focus=slow=0;
- hp=100;Impact.reset();spawnIn=2;foes=[];fx=[];eyeY=1.58;
- Tower.enter(1)
+
+function reception(){
+   lobby();
+   box(0,1.46,15.43,3.08,2.92,.13,black);
+   for(let j of [-1,1]){
+    box(j*.73,1.39,15.34,1.44,2.75,.075,iron);
+    box(j*1.49,1.44,15.28,.04,2.8,.06,mint,0,0,.83)
+   }
+   box(0,2.96,15.31,1.36,.26,.08,white,0,0,-33)
 }

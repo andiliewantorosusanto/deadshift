@@ -122,7 +122,7 @@ const InfectedModel=(()=>{
     }
    }
    gl.uniformMatrix4fv(uniform('bones[0]'),false,matrices);
-   gl.uniform4f(uniform('style'),build,types[e.t][5],e.skin,e.variation);
+   gl.uniform4f(uniform('style'),build,types[e.t].uniform,e.skin,e.variation);
    gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,0);instances++
   }
   gl.useProgram(prog)

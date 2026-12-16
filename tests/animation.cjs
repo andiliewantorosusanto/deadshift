@@ -3,12 +3,11 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const assert=require('node:assert/strict');
 const read=name=>fs.readFileSync(path.join(__dirname,'../src/'+name+'.js'),'utf8');
-const math=read('rig').split(' const program=')[0];
-const game=read('game').split('function resize')[0];
-vm.runInNewContext(math+`
- return {root,frame,point,mix,between,part(){},link(){},draw(){}}
-})();
-`+read('animation')+read('navigation')+game+`
+const files=['engine/transforms','content/weapons','weapons/loadout','player/view',
+ 'engine/navigation','systems/audio','systems/combat','systems/simulation'];
+vm.runInNewContext(files.map(read).join('\n')+`
+Object.assign(Rig,{part(){},link(){},draw(){}});
+function updateEnemies(){return true}
 function drawEquipment(gun,cell,cycle,flash){
  distance=Math.hypot(...cell[0].map((v,i)=>v-gun[0][i]));
  return Rig.point(gun,[0,0,.48])
@@ -18,11 +17,11 @@ let x=0,z=0,phase=0,time=0,walk=0,focus=0,ammo=2,reload=0,fire=false,aim=false,
  cool=0,kick=0,slow=0,hit=0,hurt=0,tipTime=0,yaw=0,pitch=0,eyeY=1.58,
  foes=[],fx=[],spawnIn=99,hp=100,ac=null,pads=[[20,20]],keys={},distance;
 const Tower={y:0,move(){},wave(){},advance(){}};
-function sound(){}
+
 function say(){}
 Loadout.reset();assert.equal(slot,2);assert.equal(Loadout.points,0);
 assert(!Loadout.buy(0));Loadout.choose(1);assert.equal(Loadout.swap,0);
-const stats=JSON.stringify([Loadout.power,Loadout.period,Loadout.capacity]);
+const stats=JSON.stringify(weapons);
 fire=true;for(let i=0;i<32;i++)step(.02);
 assert.equal(ammo,14);fire=false;step(.02);
 Loadout.points=80;assert(Loadout.buy(1));assert.equal(Loadout.points,30);
@@ -35,7 +34,7 @@ Loadout.points=30;
 assert(Loadout.buy(0));step(.5);assert.equal(Loadout.points,0);
 fire=true;for(let i=0;i<30;i++)step(.02);
 assert(ammo<27);fire=false;step(.4);
-assert.equal(stats,JSON.stringify([Loadout.power,Loadout.period,Loadout.capacity]));
+assert.equal(stats,JSON.stringify(weapons));
 Loadout.reset();assert(!Loadout.owned[0]&&!Loadout.owned[1]);
 Loadout.points=100;Loadout.buy(0);step(.5);
 assert(Loadout.purchase(0,'ammo'));assert(Loadout.purchase(0,'ammo'));
@@ -63,13 +62,13 @@ shoot();View.render();assert.equal(View.flash,0);assert.equal(reload,0);
 Loadout.choose(0);step(.45);assert.equal(ammo,7);
 Loadout.choose(2);step(.45);assert.equal(ammo,14);
 Loadout.points=300;
-for(let i=0;i<6;i++){
+for(let i=0;i<weapons.length;i++){
  if(!Loadout.owned[i]){
   assert(Loadout.sell(Loadout.owned.findIndex((v,j)=>v&&j!==2&&j!==3)));
   assert(Loadout.buy(i))
  }else Loadout.choose(i);
  for(let f=0;f<32;f++){step(.016);View.render();assert(View.muzzle.every(Number.isFinite))}
- assert.equal(slot,i);assert(ammo<=Loadout.capacity[i]);
+ assert.equal(slot,i);assert(ammo<=weapons[i].capacity);
 }
 Impact.pop();step(.3);Impact.pop();assert.equal(Impact.chain,2);
 step(1.6);Impact.pop();assert.equal(Impact.chain,1);
@@ -77,7 +76,7 @@ step(1.6);Impact.pop();assert.equal(Impact.chain,1);
 let critHit=false,crit=0,kills=0,orange=1,white=2,random=Math.random;
 function traceInfected(e){return e.x===0?{distance:e.z,head:!e.body}:null}
 function pose(e){return {weak:[e.x,1.58,e.z]}}
-for(slot=0;slot<6;slot++){
+for(slot=0;slot<weapons.length;slot++){
  const target={x:0,z:1.5,hp:90},near={x:.65,z:1.5,hp:1},behind={x:0,z:2,hp:185};
  foes=[behind,near,target];kills=crit=Loadout.points=0;hp=95;ammo=5;fx=[];Impact.reset();
  advanceShot(makeShot(),.2);
@@ -113,7 +112,7 @@ ammo=9;Loadout.reserve[2]=2;loadMag();step(1.3);
 assert.equal(ammo,11);assert.equal(Loadout.reserve[2],0);
 Loadout.reset();assert.equal(Loadout.points,0);assert.equal(Loadout.reserve[2],30);
 assert.equal(Loadout.shots.length,0);
-const types=[['TEST',185]];
+const types=[{name:'TEST',hp:185}];
 function checkMod(id,health){
  slot=id;Loadout.gear[id].mod=true;
  const e={x:0,z:1,hp:health,t:0,body:true};foes=[e];

@@ -7,13 +7,13 @@ const batches=[],View={},Loadout={shots:[],points:0,release(){}},Shop={open:fals
 let won=false;
 function part(...a){assert(a.every(Number.isFinite))}
 function finish(win){won=win}
-`+read('navigation')+read('world')+read('tower')+`
+`+['engine/navigation','maps/geometry','maps/lobby','content/zombies','content/campaign','maps/interiors','maps/roof','maps/layouts','systems/run','enemies/behavior','systems/audio','systems/tower'].map(read).join('\n')+`
 time=0;kills=0;hp=60;Tower.enter(1);
 let goals=0;
-for(let floor=1;floor<=12;floor++){
+for(let floor=1;floor<floors.length;floor++){
  assert.equal(Tower.level,floor);assert(Hotel.free(x,z));
  assert.equal(Loadout.points,8*(floor-1));
- for(const task of floors[floor].slice(1)){
+ for(const task of floors[floor].tasks){
   goals++;
   assert.equal(Tower.task,task);Tower.draw();
   const [kind,X,Z,_,seconds]=task;

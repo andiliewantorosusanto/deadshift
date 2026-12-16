@@ -1,3 +1,4 @@
+'use strict';
 // Both WebGL programs use the same lights. Work in wing coordinates to evaluate
 // only nearby fixtures, regardless of how many rooms surround the garden.
 const lighting=`
@@ -58,7 +59,7 @@ vec3 air(vec3 col,float d){
 `;
 function bindLights(program){
  gl.uniform1f(gl.getUniformLocation(program,'restored'),Tower.index);
- gl.uniform1f(gl.getUniformLocation(program,'storey'),Tower.level);
+ gl.uniform1f(gl.getUniformLocation(program,'storey'),layouts[Tower.layout].light);
  gl.uniform3f(gl.getUniformLocation(program,'weather'),+flashlight,storm,voltage)
 }
 function weatherTick(){

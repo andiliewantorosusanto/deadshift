@@ -3,10 +3,10 @@
 const pivots=[[0,.91,0],[0,1.01,0],[0,1.42,.01],[0,1.55,.03],[0,1.62,.042]];
 for(const j of [-1,1])pivots.push([j*.194,1.383,0],[j*.302,1.085,.006],[j*.362,.816,.04],[j*.096,.88,0],[j*.102,.473,.017],[j*.107,.091,0]);
 function pose(e){
- const t=types[e.t],a=e.heading??atan2(x-e.x,z-e.z),s=t[3]*(.976+e.variation*.048);
+ const t=types[e.t],a=e.heading??atan2(x-e.x,z-e.z),s=t.height*(.976+e.variation*.048);
  const {point:apply,frame,root}=Rig;
  const side=e.limp,phase=e.step,sw=sin(phase),weight=cos(phase),q=e.clock??phase;
- const speed=e.motion??1,build=t[6];
+ const speed=e.motion??1,build=t.build;
  const smoothstep=u=>{u=clamp(u,0,1);return u*u*(3-2*u)};
  const fall=smoothstep(e.dead/(e.ruptured?.54:.72));
  const hitBack=e.stun*1.74,alive=1-fall;
@@ -15,7 +15,7 @@ function pose(e){
  const drag=(.5+.5*sin(q*1.97+e.variation*8));
  const sway=.032*weight*speed+.009*sin(q*1.5);
  const h=-.043-.027*abs(sw)*speed-.029*max(0,sw*side)-.044*attack;
- const lean=(e.t===1?.39:e.t===3?.115:.234)+.083*drag+.34*attack-hitBack;
+ const lean=t.lean+.083*drag+.34*attack-hitBack;
  const bones=[];
  function joint(id,parent,yaw=0,pitch=0,roll=0){
   const v=pivots[id],f=frame(parent,v,yaw,pitch,roll);

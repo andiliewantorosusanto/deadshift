@@ -4,7 +4,8 @@ const read=n=>fs.readFileSync(__dirname+'/../src/'+n+'.js','utf8');
 vm.runInNewContext(`
 const {sin,cos,PI,hypot,atan2,min,max,abs,random}=Math,clamp=(a,l,r)=>max(l,min(a,r));
 const batches=[];function part(){}
-`+read('navigation')+read('world')+`
+`+['engine/navigation','maps/geometry','maps/lobby'].map(read).join('\n')+`
+lobby();bake();
 assert.equal(entries.length,12);
 assert(!Hotel.clear(2,9,2,13));
 assert(Hotel.clear(0,9,0,13));

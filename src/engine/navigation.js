@@ -1,3 +1,4 @@
+'use strict';
 // Static hotel geometry. Shared spatial bins keep movement and ray queries local.
 const Hotel=(()=>{
  const cells=new Map(),solids=[],N=129,dist=new Int16Array(N*N),queue=new Int32Array(N*N);

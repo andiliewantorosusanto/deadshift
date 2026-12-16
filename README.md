@@ -73,24 +73,17 @@ Use a desktop browser with WebGL 2 and hardware acceleration. Select **Deploy** 
 
 From the project folder, run `python -m http.server 8000 --bind 127.0.0.1` and open http://127.0.0.1:8000/. No package install or build step is required.
 
-- `index.html` and `style.css` contain the menu and canvas layout.
-- `src/renderer.js` sets up WebGL, materials, textures and batched meshes.
-- `src/world.js` builds the lobby and park and defines enemy types and initial state.
-- `src/tower.js` owns the active floor, objectives, jumps, timed doors and rooftop arrival. Run `node tests/tower.cjs` to check progression.
-- `src/lighting.js` shares local lights, flashlight falloff, fog and lightning between the environment and infected shaders.
-- `src/navigation.js` handles collisions, line of sight and the shared distance field. Run `node tests/hotel.cjs` to check the 48 routes across the lobby.
-- `src/infected.js` drives the 17 bones, stance and swing phases, attack, jaw and hit volumes.
-- `src/model.js` loads `assets/infected.glb` once and skins it on the GPU. All five types share the mesh. Their proportions and materials are set in the shader.
-- Run `node tools/sculpt.cjs` to regenerate the GLB after editing its cross sections, facial features or joint weights. The GLB stores the rest pose. Animation and surface textures are applied by the game.
-- `src/rig.js` draws instanced 3D parts in camera space.
-- `src/player.js` defines arms, gloves and legs.
-- `src/equipment.js` draws the six weapon models and their moving parts.
-- `src/animation.js` blends locomotion, recoil, focus, inspection and reload poses.
-- `src/game.js` handles simulation, combat and rendering.
-- `src/interface.js` contains the HUD, controls and animation loop.
-- `assets/` contains the original AI-generated cover and texture sheets.
+Run `node tools/check.cjs` with Node 18 or newer to check the catalogs, browser startup, combat, navigation, objectives and project guides. The startup test uses graphics stubs. Check the live game separately for visual quality and performance.
 
-The scripts share a browser context and load in the order listed. Keep all asset URLs relative so the game runs under the repository path.
-`node tests/animation.cjs` runs animation and combat transition tests without a browser.
+## Extending the game
 
-Run `node tests/infected.cjs` to check moving head and body hits for all five types.
+Read the [project guidelines](AGENTS.md) and [architecture and test guide](docs/architecture.md). The repository includes four Codex skills.
+
+| Task | Guide | Starting point |
+| --- | --- | --- |
+| Map or floor | [deadshift-map](.agents/skills/deadshift-map/SKILL.md) | [Campaign](src/content/campaign.js) |
+| Game weapon or modifier | [deadshift-weapon](.agents/skills/deadshift-weapon/SKILL.md) | [Item catalog](src/content/weapons.js) |
+| Zombie type | [deadshift-zombie](.agents/skills/deadshift-zombie/SKILL.md) | [Infected catalog](src/content/zombies.js) |
+| Mechanic or objective | [deadshift-mechanic](.agents/skills/deadshift-mechanic/SKILL.md) | [Simulation](src/systems/simulation.js) |
+
+For example, ask Codex to use `$deadshift-map` and `$deadshift-mechanic` to add a flooded archive where players return a missing ledger. The skills stay in this checkout and are also readable as ordinary Markdown.

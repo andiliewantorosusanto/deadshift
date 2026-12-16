@@ -17,10 +17,43 @@ if(!sceneContext){
  startButton.textContent='WebGL 2 unavailable';
  document.getElementById('brief').textContent='Hotel Orison needs WebGL 2. Enable graphics acceleration and restart your browser, or try a desktop browser with WebGL 2 support.';
 }else{
- for(const name of ['lighting','navigation','renderer','world','infected','rig','model','player','equipment','animation','tower','game','interface']){
+ // Ordered classic scripts share one browser scope. Keep main last.
+ const scripts=[
+  'content/weapons',
+  'content/zombies',
+  'content/campaign',
+  'engine/transforms',
+  'engine/navigation',
+  'render/lighting',
+  'render/scene',
+  'render/rig',
+  'maps/geometry',
+  'maps/lobby',
+  'maps/interiors',
+  'maps/roof',
+  'maps/layouts',
+  'systems/run',
+  'systems/audio',
+  'enemies/pose',
+  'enemies/behavior',
+  'enemies/model',
+  'weapons/loadout',
+  'weapons/models',
+  'player/arms',
+  'player/view',
+  'systems/tower',
+  'systems/combat',
+  'systems/simulation',
+  'render/frame',
+  'ui/hud',
+  'ui/shop',
+  'ui/input',
+  'main',
+ ];
+ for(const name of scripts){
   const script=document.createElement('script');
   script.async=false;
-  script.src='src/'+name+'.js?v=10';
+  script.src='src/'+name+'.js?v=11';
   script.onerror=()=>{document.getElementById('err').textContent='Could not load '+name+'.js. Refresh the page to retry.'};
   document.body.appendChild(script);
  }

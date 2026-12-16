@@ -2,9 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const assert=require('node:assert/strict');
 const read=name=>fs.readFileSync(path.join(__dirname,'../src/'+name+'.js'),'utf8');
-const types=read('world').split('const types=')[1].split('let x,z,yaw')[0];
-const rig=read('rig').split(' const program=')[0]+' return {frame,point,root};})();';
-vm.runInNewContext(rig+'const types='+types+read('infected')+`
+vm.runInNewContext(['engine/transforms','content/zombies','enemies/pose'].map(read).join('\n')+`
 let x=0,z=0,total=0;
 const {PI,abs,cos,sin,hypot,atan2,max,min}=Math;
 const clamp=(n,l,h)=>min(h,max(n,l));
@@ -14,7 +12,7 @@ function check(e,pos,expected,melee=false){
  assert.equal(hit?.head,expected,JSON.stringify({e,pos,hit}));
  total++
 }
-for(let t=0;t<5;t++)for(let phase=0;phase<12;phase++)for(let dist of [1.2,4,11]){
+for(let t=0;t<types.length;t++)for(let phase=0;phase<12;phase++)for(let dist of [1.2,4,11]){
  const e={t,step:phase*.53,variation:phase/12,limp:phase%2?1:-1,x:dist*.6,z:dist*.8,
  wait:phase%3===0?1:0,stun:phase%4===0?.08:0,dead:0};
  const p=pose(e);

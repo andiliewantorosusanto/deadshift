@@ -3,7 +3,7 @@
 function drawEquipment(m,mag,cycle,flash,flip){
  const {frame,part,point,link}=Rig;
  const black=0x18191a,steel=0x464b4e,blue=0x292e33,grey=0x64686b,walnut=0x914721;
- const accent=[0xe3c38b,0x7acfbe,0xe98a45,0xffbf54,0x62ffe4,0xff7847][slot];
+ const accent=weapons[slot].accent;
  const box=(x,y,z,w,h,d,c,t=0,f=m)=>part(0,f,[x,y,z],[w,h,d],c,t);
  const tube=(x,y,z,r,l,c,t=0,f=m)=>part(1,f,[x,y,z],[r,r,l],c,t);
  const pin=(f,x,y,z,r)=>{let p=frame(f,[x,y,z],PI/2);tube(0,0,0,r,.0035,grey,0,p);part(4,p,[0,0,0],[r*.48,r*.48,.004],black)};
