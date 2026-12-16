@@ -3,7 +3,7 @@
 function drawEquipment(m,mag,cycle,flash,flip){
  const {frame,part,point,link}=Rig;
  const black=0x18191a,steel=0x464b4e,blue=0x292e33,grey=0x64686b,walnut=0x914721;
- const accent=[0xe3c38b,0x7acfbe,0xe98a45,0xffbf54][tier];
+ const accent=[0xe3c38b,0x7acfbe,0xe98a45,0xffbf54][slot];
  const box=(x,y,z,w,h,d,c,t=0,f=m)=>part(0,f,[x,y,z],[w,h,d],c,t);
  const tube=(x,y,z,r,l,c,t=0,f=m)=>part(1,f,[x,y,z],[r,r,l],c,t);
  const pin=(f,x,y,z,r)=>{let p=frame(f,[x,y,z],PI/2);tube(0,0,0,r,.0035,grey,0,p);part(4,p,[0,0,0],[r*.48,r*.48,.004],black)};
@@ -60,7 +60,7 @@ function drawEquipment(m,mag,cycle,flash,flip){
    for(let z of [-.122,-.09,.013,.095])pin(m,j*.039,-.015,z,.009);
    box(.036*j,.014,.036,.005,.017,.133,black,3);
    box(.039*j,.014,.066-cycle*.06,.005,.013,.07,grey);
-   for(let i=0;i<=tier;i++)box(.039*j,-.026,-.063+i*.009,.002,.01,.004,accent,3);
+   for(let i=0;i<2;i++)box(.039*j,-.026,-.063+i*.009,.002,.01,.004,accent,3);
   }
   if(ak){
    box(0,-.014,.224,.073,.055,.193,walnut,-1);

@@ -156,7 +156,7 @@ const types=[
  ['BLOAT',145,1.1,1.035,2,3,1.36,0x6b6045,13],
  ['REAPER',125,1.85,1.025,0,1,.94,0x352523,12]
 ];
-let x,z,yaw,pitch,hp,time,phase,charge,spawnIn,foes,fx,kills,crit,xp,tier,ammo,cool,reload,hit,hurt,kick,walk,focus,tip,tipTime,playing=false,debug=false,keys={},fire=false,aim=false,ac,noise,scale=1,W,H,F,eyeY,frames=0,fps=60,stamp=0,slow=0,critHit=false;
+let x,z,yaw,pitch,hp,time,phase,charge,spawnIn,foes,fx,kills,crit,ammo,cool,reload,hit,hurt,kick,walk,focus,tip,tipTime,playing=false,debug=false,keys={},fire=false,aim=false,ac,noise,scale=1,W,H,F,eyeY,frames=0,fps=60,stamp=0,slow=0,critHit=false;
 function sound(f,end,d,v,rough=false){
  if(!ac)return;let a=rough?ac.createBufferSource():ac.createOscillator(),g=ac.createGain();
  if(rough)a.buffer=noise;else{a.type='triangle';a.frequency.value=f;a.frequency.exponentialRampToValueAtTime(end,ac.currentTime+d)}
@@ -171,7 +171,7 @@ function spawn(t,X,Z){
 }
 function reset(){
  View.reset();flashlight=true;
- x=0;z=-13.45;yaw=pitch=time=phase=charge=kills=crit=xp=tier=cool=reload=hit=hurt=kick=walk=focus=slow=0;
+ x=0;z=-13.45;yaw=pitch=time=phase=charge=kills=crit=cool=reload=hit=hurt=kick=walk=focus=slow=0;
  hp=100;Impact.reset();spawnIn=2;foes=[];fx=[];eyeY=1.58;
  spawn(0,-1.28,-5.35);spawn(1,-5.45,1);spawn(2,2.6,1.6);say('STAND INSIDE THE GREEN RING')
 }

@@ -1,14 +1,53 @@
 'use strict';
 const Loadout={
- names:['AK-47','M4','PISTOL','BUTTERFLY'],
+ names:['AK-47','M4','GLOCK 17','BUTTERFLY KNIFE'],
+ cost:[4,7,0,0],
+ modes:['AUTO','BURST','SEMI','MELEE'],
+ details:['Hold to fire continuously. Heavy hits stagger.','One tap sends a three-shot burst.','One shot per tap. Headshots refund the shot.','A close-range kill restores 8 health.'],
+ points:0,owned:[],reward:0,recent:0,pending:0,held:false,tap:0,
+ earn(head){
+  this.reward=head?2:1;this.points+=this.reward;this.recent=.95;
+  if(slot===2&&head)ammo=min(this.capacity[2],ammo+1);
+  if(slot===3)hp=min(100,hp+8)
+ },
+ buy(i){
+  if(!Number.isInteger(i)||i<0||i>3||this.swap)return false;
+  if(!this.owned[i]){
+   if(this.points<this.cost[i])return false;
+   this.points-=this.cost[i];this.owned[i]=true;
+   sound(380,980,.22,.12)
+  }
+  this.choose(i);return true
+ },
+ release(){this.tap=this.pending=0;this.held=false},
+ trigger(dt){
+  const down=!!(fire||keys.Space);
+  if(down&&!this.held)this.tap=.12;
+  this.held=down;
+  if(this.swap||reload){this.tap=this.pending=0;return}
+  if(cool<=0){
+   if(slot===1&&this.tap&&!this.pending)this.pending=min(3,ammo);
+   if(this.pending||this.tap||((slot===0||slot===3)&&down)){
+    if(this.pending)this.pending--;
+    this.tap=0;shoot();
+    if(slot===1&&!this.pending)cool=.32
+   }
+  }
+  this.tap=max(0,this.tap-dt)
+ },
  capacity:[30,30,15,0],period:[.126,.094,.219,.368],power:[49,36,54,98],
  rounds:[],target:0,swap:0,queued:-1,
- reset(){slot=0;this.rounds=this.capacity.slice();this.target=this.swap=0;this.duration=.42;this.queued=-1;ammo=this.rounds[0]},
+ reset(){
+  slot=this.target=2;this.rounds=this.capacity.slice();ammo=this.rounds[slot];
+  this.swap=this.points=this.reward=this.recent=0;this.duration=.42;this.queued=-1;
+  this.owned=this.cost.map(price=>price===0);this.release()
+ },
  choose(i){
-  if(i<0||i>3)return;
+  if(!Number.isInteger(i)||i<0||i>3)return;
+  if(!this.owned[i]){say('B   /   UNLOCK '+this.names[i]+'   '+this.cost[i]+' PT');return}
   if(this.swap){this.queued=i;return}
   if(i===slot)return;
-  this.target=i;this.swap=[.445,.42,.364,.4][i];this.duration=this.swap;
+  this.pending=this.tap=0;this.target=i;this.swap=[.445,.42,.364,.4][i];this.duration=this.swap;
   View.inspect=0;
   sound(0,0,.114,.045,true);
  },
@@ -28,7 +67,7 @@ const Loadout={
   }
  }
 };
-let slot=0;
+let slot=2;
 const smooth=(a,b,v)=>{let t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
 const View={
  motion:0,sprint:0,swayX:0,swayY:0,inspect:0,age:1,flash:0,contact:0,muzzle:[0,0,1],sign:1,

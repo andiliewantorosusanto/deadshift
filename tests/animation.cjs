@@ -16,9 +16,25 @@ function drawEquipment(gun,cell,cycle,flash){
 function drawArms(){}
 let x=0,z=0,phase=0,time=0,walk=0,focus=0,ammo=2,reload=0,fire=false,aim=false,
  cool=0,kick=0,slow=0,hit=0,hurt=0,tipTime=0,yaw=0,pitch=0,eyeY=1.58,
- foes=[],fx=[],spawnIn=99,tier=0,ac=null,pads=[[20,20]],keys={},distance;
+ foes=[],fx=[],spawnIn=99,hp=100,ac=null,pads=[[20,20]],keys={},distance;
 function sound(){}
-Loadout.reset();ammo=2;View.inspect=1.96;
+function say(){}
+Loadout.reset();assert.equal(slot,2);assert.equal(Loadout.points,0);
+assert(!Loadout.buy(0));Loadout.choose(1);assert.equal(Loadout.swap,0);
+const stats=JSON.stringify([Loadout.power,Loadout.period,Loadout.capacity]);
+fire=true;for(let i=0;i<32;i++)step(.02);
+assert.equal(ammo,14);fire=false;step(.02);
+Loadout.points=11;assert(Loadout.buy(1));assert.equal(Loadout.points,4);
+step(.5);fire=true;for(let i=0;i<36;i++)step(.02);
+assert.equal(ammo,27);fire=false;step(.02);
+assert(Loadout.buy(1));assert.equal(Loadout.points,4);
+assert(Loadout.buy(0));step(.5);assert.equal(Loadout.points,0);
+fire=true;for(let i=0;i<30;i++)step(.02);
+assert(ammo<27);fire=false;step(.4);
+assert.equal(stats,JSON.stringify([Loadout.power,Loadout.period,Loadout.capacity]));
+Loadout.reset();assert(!Loadout.owned[0]&&!Loadout.owned[1]);
+Loadout.points=11;Loadout.buy(1);step(.5);Loadout.buy(0);step(.5);
+ammo=2;View.inspect=1.96;
 step(.3);View.render();assert(View.inspect>0);
 fire=true;step(.016);View.render();
 assert.equal(View.inspect,0);assert.equal(ammo,1);assert.equal(View.flash,1);
@@ -49,17 +65,20 @@ for(let i=0;i<4;i++){
 Impact.pop();step(.3);Impact.pop();assert.equal(Impact.chain,2);
 step(1.6);Impact.pop();assert.equal(Impact.chain,1);
 // A fragile neighbor and a second zombie behind the target must both be untouched.
-let critHit=false,crit=0,xp=0,kills=0,orange=1,white=2,random=Math.random;
+let critHit=false,crit=0,kills=0,orange=1,white=2,random=Math.random;
 function traceInfected(e){return e.x===0?{distance:e.z,head:true}:null}
 function pose(e){return {weak:[e.x,1.58,e.z]}}
-for(tier=0;tier<4;tier++){
- const target={x:0,z:4,hp:90},near={x:.65,z:4,hp:1},behind={x:0,z:5,hp:185};
- foes=[behind,near,target];kills=crit=xp=0;slot=0;ammo=5;fx=[];Impact.reset();
- resolveAttack(false);
+for(slot=0;slot<4;slot++){
+ const target={x:0,z:1.5,hp:90},near={x:.65,z:1.5,hp:1},behind={x:0,z:2,hp:185};
+ foes=[behind,near,target];kills=crit=Loadout.points=0;hp=95;ammo=5;fx=[];Impact.reset();
+ resolveAttack(slot===3);
  assert(target.dead);assert.equal(near.hp,1);assert.equal(behind.hp,185);
  assert(!near.stun&&!behind.stun);assert.equal(kills,1);assert.equal(crit,1);
- assert.equal(xp,2);assert.equal(Impact.chain,1);
+ assert.equal(Loadout.points,2);assert.equal(ammo,slot===2?6:5);
+ assert.equal(hp,slot===3?100:95);
+ damage(target,1);assert.equal(Loadout.points,2);
+ damage(near,1);assert.equal(Loadout.points,3);assert.equal(Impact.chain,1);
 }
 `,{assert,cos:Math.cos,sin:Math.sin,hypot:Math.hypot,min:Math.min,max:Math.max,
  PI:Math.PI,abs:Math.abs,clamp:(a,b,c)=>Math.min(c,Math.max(a,b))});
-console.log('Inspect interrupt, recoil, reload lock, magazine travel, auto-reload, focus, swaps, ammo, streaks and single-target headshots passed.');
+console.log('Inspect interrupt, recoil, reload lock, magazine travel, auto-reload, focus, swaps, ammo, streaks, shop, fire modes and single-target headshots passed.');

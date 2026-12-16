@@ -2,7 +2,18 @@
 
 [Play in your browser](https://andiliewantorosusanto.github.io/deadshift/)
 
-A single-player survival shooter set at Hotel Orison. Follow the courtyard paths to the first relay, then visit rooms 105 and 111 and return to reception. The ground floor is playable. Upper balconies are scenery. Stand inside each relay ring to charge it, then hold the extraction pad. The head is the only weak point for every enemy. Headshots kill only the zombie hit and advance the shared arsenal tier. Chain ruptures within 1.55 seconds for a streak. Each firearm keeps its own ammo count when you switch.
+A single-player survival shooter set at Hotel Orison. Follow the courtyard paths to the first relay, then visit rooms 105 and 111 and return to reception. The ground floor is playable. Upper balconies are scenery. Stand inside each relay ring to charge it, then hold the extraction pad. The head is the only weak point for every enemy. Headshots kill only the zombie hit. Chain ruptures within 1.55 seconds for a streak. Each firearm keeps its own ammo count when you switch.
+
+## Run economy
+
+Start with the Glock 17 and butterfly knife. Each kill earns 1 point, or 2 total for a headshot. Press B to pause and shop. Use 1–4 to buy and equip, or scroll and click. Press B again to cancel. Purchases last for the run. Switching is free and keeps each weapon’s stats and remaining ammo.
+
+| Slot | Item | Cost | Game effect |
+| --- | --- | --- | --- |
+| 1 | AK-47 | 4 | Continuous fire and longer stagger |
+| 2 | M4 | 7 | Three-shot burst per tap |
+| 3 | Glock 17 | Starter | Single shot per tap, refunded on a headshot |
+| 4 | Butterfly knife | Starter | Restore 8 health per kill, capped at 100 |
 
 ## Controls
 
@@ -16,7 +27,7 @@ Use a desktop browser with WebGL 2 and hardware acceleration. Select **Deploy** 
 | Focus | Right click |
 | Toggle flashlight | F |
 | Reload | R |
-| Switch weapons | 1 AK-47, 2 M4, 3 pistol, 4 butterfly knife, or mouse wheel |
+| Switch weapons | 1 AK-47, 2 M4, 3 Glock 17, 4 butterfly knife, or mouse wheel |
 | Inspect the current weapon | V |
 | Pause | Escape |
 | Diagnostics | F3 |

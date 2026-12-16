@@ -34,14 +34,14 @@ function burst(pos,n,c){
 }
 function damage(e,d){
  if(e.dead)return;
- e.hp-=d;e.stun=.115;
- if(e.hp<=0){e.dead=.001;kills++;xp++;burst([e.x,1,e.z],9,0x831e0d)}
+ e.hp-=d;e.stun=slot===0?.23:.115;
+ if(e.hp<=0){e.dead=.001;kills++;Loadout.earn(!!e.ruptured);burst([e.x,1,e.z],9,0x831e0d)}
 }
 function loadMag(){if(!Loadout.swap&&slot!==3&&!reload&&ammo<Loadout.capacity[slot]){reload=1.22;sound(350,82,.19,.18)}}
 function shoot(){
  if(Loadout.swap||reload||(!ammo&&slot!==3))return;
  const melee=slot===3;
- cool=Loadout.period[slot]*(1-tier*.053);View.age=0;View.sign*=-1;kick=1;
+ cool=Loadout.period[slot];View.age=0;View.sign*=-1;kick=1;
  if(melee){View.contact=.068;sound(0,0,.152,.055,true);sound(286,47,.16,.089)}
  else{
   ammo--;reportSound(slot);
@@ -61,18 +61,15 @@ function resolveAttack(melee){
  if(target){
  let e=target,w=pose(e).weak;hit=.2;critHit=weak;
  if(weak){
- e.ruptured=true;crit++;xp++;damage(e,220);
+ e.ruptured=true;crit++;damage(e,220);
  burst(w,28,orange);burst(w,13,white);burst(w,18,0x71160f);
  Impact.pop();
- }else{damage(e,Loadout.power[slot]+8*tier);burst([x+best*sin(yaw)*cos(pitch),eyeY+best*sin(pitch),z+best*cos(yaw)*cos(pitch)],7,0x9d2411);sound(320,97,.1,.1)}
- if(xp>=[6,17,34,Infinity][tier]){
- tier++;say('ARSENAL   /   MK '+(tier+1));sound(310,1240,.58,.23)
- }
+ }else{damage(e,Loadout.power[slot]);burst([x+best*sin(yaw)*cos(pitch),eyeY+best*sin(pitch),z+best*cos(yaw)*cos(pitch)],7,0x9d2411);sound(320,97,.1,.1)}
  }
  if(!ammo&&!melee)loadMag()
 }
 function step(dt){
- Impact.age+=dt;
+ Impact.age+=dt;Loadout.recent-=dt;
  if(View.contact>0){
   View.contact=max(0,View.contact-dt);
   if(!View.contact&&slot===3&&!Loadout.swap)resolveAttack(true)
@@ -98,7 +95,7 @@ function step(dt){
   if(before>.316&&reload<=.316){sound(164,68,.16,.28);sound(0,0,.09,.09,true)}
   if(before>.211&&reload<=.211)sound(240,777,.175,.09);
   if(!reload){ammo=Loadout.capacity[slot];sound(120,530,.14,.15)}}
- if((fire||keys.Space)&&!reload&&!Loadout.swap&&cool<=0)shoot();
+ Loadout.trigger(dt);
  dt=worldDt;
  spawnIn-=dt;
  if(spawnIn<=0){
