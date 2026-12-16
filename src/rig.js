@@ -39,7 +39,7 @@ const Rig=(()=>{
  }`);
  shader(gl.FRAGMENT_SHADER,`
  in vec3 P,N,L,normal;in vec4 C;
- uniform sampler2D atlas;uniform float flash;uniform vec3 origin;out vec4 result;
+ uniform sampler2D atlas;uniform float exposure;uniform float flash;uniform vec3 origin;out vec4 result;
  void main(){
   vec3 n=normalize(N),v=normalize(-P);
   if(dot(n,v)<0.)n=-n;
@@ -77,6 +77,7 @@ const Rig=(()=>{
   if(C.a==2.)light*=.8+.2*sin(uv.x*1850.)*sin(uv.y*1850.);
   if(C.a>=4.)light=C.rgb*(C.a-3.);
   vec3 r=origin-P;
+  light*=exposure;
   light+=flash*vec3(1.,.43,.11)*(.14+max(0.,dot(normalize(r),n)))*.14/(.045+dot(r,r));
   result=vec4(light,1.);
  }`);
@@ -137,6 +138,7 @@ const Rig=(()=>{
  const uniform=name=>gl.getUniformLocation(program,name);
  function draw(tip,flash){
   gl.useProgram(program);gl.uniform2f(uniform('lens'),1.64*H/W,1.64);
+  gl.uniform1f(uniform('exposure'),(flashlight?.66:.31)+storm*.21);
   gl.uniform3fv(uniform('origin'),tip);gl.uniform1f(uniform('flash'),flash);
   gl.uniform1i(uniform('atlas'),0);
   for(let g of groups)if(g.cursor){

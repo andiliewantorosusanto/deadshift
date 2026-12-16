@@ -2,7 +2,7 @@
 
 [Play in your browser](https://andiliewantorosusanto.github.io/deadshift/)
 
-A single-player survival shooter set in Kiln 09. Stand inside each relay ring to charge it, then hold the extraction pad. The head is the only weak point for every enemy. Headshots trigger a rupture that damages nearby enemies and advances the shared arsenal tier. Chain ruptures within 1.55 seconds for a streak. Each firearm keeps its own ammo count when you switch.
+A single-player survival shooter set at Hotel Orison. Follow the courtyard paths to the first relay, then visit rooms 105 and 111 and return to reception. The ground floor is playable. Upper balconies are scenery. Stand inside each relay ring to charge it, then hold the extraction pad. The head is the only weak point for every enemy. Headshots trigger a rupture that damages nearby enemies and advances the shared arsenal tier. Chain ruptures within 1.55 seconds for a streak. Each firearm keeps its own ammo count when you switch.
 
 ## Controls
 
@@ -14,6 +14,7 @@ Use a desktop browser with WebGL 2 and hardware acceleration. Select **Deploy** 
 | Look | Mouse or arrow keys |
 | Fire | Left click or Space |
 | Focus | Right click |
+| Toggle flashlight | F |
 | Reload | R |
 | Switch weapons | 1 AK-47, 2 M4, 3 pistol, 4 butterfly knife, or mouse wheel |
 | Inspect the current weapon | V |
@@ -28,7 +29,9 @@ From the project folder, run `python -m http.server 8000 --bind 127.0.0.1` and o
 
 - `index.html` and `style.css` contain the menu and canvas layout.
 - `src/renderer.js` sets up WebGL, materials, textures and batched meshes.
-- `src/world.js` defines the level, enemy types, poses and initial state.
+- `src/world.js` builds the hotel, park, fixtures, enemy types and initial state.
+- `src/lighting.js` shares local lights, flashlight falloff, fog and lightning between the environment and infected shaders.
+- `src/navigation.js` handles collisions, line of sight and the shared distance field. Run `node tests/hotel.cjs` to check the 48 routes from spawn points to objectives.
 - `src/infected.js` drives the 17 bones, stance and swing phases, attack, jaw and hit volumes.
 - `src/model.js` loads `assets/infected.glb` once and skins it on the GPU. All five types share the mesh. Their proportions and materials are set in the shader.
 - Run `node tools/sculpt.cjs` to regenerate the GLB after editing its cross sections, facial features or joint weights. The GLB stores the rest pose. Animation and surface textures are applied by the game.

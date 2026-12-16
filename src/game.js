@@ -53,6 +53,7 @@ function resolveAttack(melee){
  let best=melee?2.13:80,target,weak;
  const ray=[sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch)];
  const origin=[x,eyeY,z];
+ best=Hotel.limit(origin,ray,best);
  for(let e of foes)if(!e.dead){
   const result=traceInfected(e,origin,ray,melee);
   if(result&&result.distance<best){best=result.distance;target=e;weak=result.head}
@@ -63,7 +64,7 @@ function resolveAttack(melee){
  const before=kills;
  e.ruptured=true;crit++;xp++;damage(e,220);
  burst(w,28,orange);burst(w,13,white);burst(w,18,0x71160f);
- for(let o of foes)if(hypot(o.x-e.x,o.z-e.z)<2.6+tier*.35)damage(o,52+tier*16);
+ for(let o of foes)if(hypot(o.x-e.x,o.z-e.z)<2.6+tier*.35&&Hotel.clear(e.x,e.z,o.x,o.z))damage(o,52+tier*16);
  Impact.pop(kills-before);
  }else{damage(e,Loadout.power[slot]+8*tier);burst([x+best*sin(yaw)*cos(pitch),eyeY+best*sin(pitch),z+best*cos(yaw)*cos(pitch)],7,0x9d2411);sound(320,97,.1,.1)}
  if(xp>=[6,17,34,Infinity][tier]){
@@ -87,7 +88,8 @@ function step(dt){
  yaw+=dt*2.2*((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0));
  pitch=clamp(pitch+dt*1.2*((keys.ArrowUp?1:0)-(keys.ArrowDown?1:0)),-1.29,1.29);
  let u=(keys.KeyD?1:0)-(keys.KeyA?1:0),v=(keys.KeyW?1:0)-(keys.KeyS?1:0),speed=(aim?2.7:keys.ShiftLeft?6.2:4.25)*dt/max(1,hypot(u,v));
- x=clamp(x+(v*sin(yaw)+u*cos(yaw))*speed,-11.9,11.9);z=clamp(z+(v*cos(yaw)-u*sin(yaw))*speed,-12.3,12.3);
+ [x,z]=Hotel.move(x,z,(v*sin(yaw)+u*cos(yaw))*speed,(v*cos(yaw)-u*sin(yaw))*speed);
+ Hotel.update(x,z);
  View.update(dt,!!(u||v));
  if(u||v)walk+=speed*2.6;
  eyeY=1.58+.026*sin(walk*2);
@@ -109,32 +111,34 @@ function step(dt){
  if(e.dead){e.dead+=dt;continue}
  let t=types[e.t],d=hypot(x-e.x,z-e.z)||.001;
  e.wait-=dt;e.stun=max(0,e.stun-dt);e.clock=(e.clock??e.step)+dt;
- const desired=atan2(x-e.x,z-e.z),delta=desired-(e.heading??desired);
+ const near=d<1.55&&Hotel.clear(e.x,e.z,x,z);
+ const desired=near?atan2(x-e.x,z-e.z):Hotel.direction(e.x,e.z,x,z),delta=desired-(e.heading??desired);
  e.heading=(e.heading??desired)+atan2(sin(delta),cos(delta))*(1-Math.exp(-dt*6.8));
  if(e.pending&&e.wait<=.94){
   e.pending=false;
-  if(d<1.48&&hurt<=0&&!e.stun){
+  if(near&&d<1.48&&hurt<=0&&!e.stun){
    hp-=t[8];hurt=.47;sound(90,29,.31,.34);if(hp<=0)return finish(false)
   }
  }
- if(d<1.32&&e.wait<=0&&!e.stun){e.wait=1.22;e.pending=true}
- const walking=d>1.09&&!e.stun&&!e.pending;
+ if(near&&d<1.32&&e.wait<=0&&!e.stun){e.wait=1.22;e.pending=true}
+ const walking=(!near||d>1.09)&&!e.stun&&!e.pending;
  e.motion=(e.motion??1)+(Number(walking)-(e.motion??1))*(1-Math.exp(-dt*12));
  if(walking){
   const stride=e.pace*(1-.18*e.limp*sin(e.step));
-  const move=min(d-1.06,dt*t[2]*stride);
-  e.step+=2*PI*move/(t[3]*(.976+e.variation*.048));
-  e.x+=sin(e.heading)*move;e.z+=cos(e.heading)*move
+  const move=min(near?d-1.06:1,dt*t[2]*stride);
+  const [nx,nz]=Hotel.move(e.x,e.z,sin(desired)*move,cos(desired)*move,.24);
+  e.step+=2*PI*hypot(nx-e.x,nz-e.z)/(t[3]*(.976+e.variation*.048));
+  e.x=nx;e.z=nz
  }
  for(let o of foes)if(e!==o&&!o.dead){
  let dx=e.x-o.x,dz=e.z-o.z,r=dx*dx+dz*dz;
- if(r<.61&&r>.00001){let f=dt*4*(.79/Math.sqrt(r)-1);e.x+=dx*f;e.z+=dz*f}
+ if(r<.61&&r>.00001){let f=dt*4*(.79/Math.sqrt(r)-1);[e.x,e.z]=Hotel.move(e.x,e.z,dx*f,dz*f,.24)}
  }
  }
  foes=foes.filter(e=>e.dead<1.15);
  for(let f of fx){f.life-=dt;f.v[1]-=dt*10;for(let j=0;j<3;j++)f.p[j]+=dt*f.v[j]}
  fx=fx.filter(f=>f.life>0&&f.p[1]>0);
- if(hypot(x-pads[phase][0],z-pads[phase][1])<2.5){
+ if(hypot(x-pads[phase][0],z-pads[phase][1])<1.75){
  charge+=dt;
  if(charge>=[9,12,14,12][phase]){
  if(phase===3)return finish(true);
@@ -149,17 +153,18 @@ function resize(){
  $('scene').width=Math.round(W*quality);$('scene').height=Math.round(H*quality);gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight)
 }
 onresize=resize;resize();
-function render(){
+function render(preview=false){
  let [gx,gz]=pads[phase];F=H*(.873+.39*focus+.019*Math.exp(-Impact.age*19)*sin(Impact.age*53));instances=0;
- gl.clearColor(.26,.34,.36,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
+ weatherTick();bindLights(prog);
+ gl.clearColor(.048+storm*.18,.072+storm*.21,.089+storm*.24,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
  gl.uniform3f(U('eye'),x,eyeY,z);gl.uniform3f(U('goal'),gx,.6,gz);gl.uniform4f(U('view'),sin(yaw),cos(yaw),sin(pitch),cos(pitch));gl.uniform2f(U('lens'),2*F/W,2*F/H);gl.uniform1f(U('shot'),slot===3?0:max(0,kick*3-2));
  for(let i=0;i<foes.length;i++){coords[2*i]=foes[i].x;coords[2*i+1]=foes[i].z}
  gl.uniform2fv(U('bodies[0]'),coords);gl.uniform1i(U('count'),foes.length);
  for(let b of batches){b.a.set(b.world);b.i=b.world.length}
- for(let i=0;i<32;i++){let a=i*PI/16;box(gx+2.4*sin(a),.067,gz+2.4*cos(a),.365,.032,.056,0x8ec4ae,a,0,.76)}
+ if(!preview)for(let i=0;i<32;i++){let a=i*PI/16;box(gx+1.72*sin(a),.033,gz+1.72*cos(a),.267,.032,.056,0x8ec4ae,a,0,.76)}
  for(let i=0;i<480;i++){
  let y=7-((i*1.79+time*8)%7);
- let rx=(i*3.731%26)-13+y*.085,rz=(i*8.4823%26)-13;
+ let rx=(i*3.731%15)-7.5+y*.085,rz=(i*8.4823%15)-7.5;
  box(rx,y,rz,.009,.14,.009,0x778991,1.57,.085,.3)
  }
  for(let f of fx){
@@ -167,5 +172,5 @@ function render(){
   let r=bright?.013:.032;
   oval(...f.p,r,r,bright?.135:.063,f.c,atan2(f.v[0],f.v[2]),-atan2(f.v[1],hypot(f.v[0],f.v[2])),bright?2.1:0)
  }
- drawLegs();draw();InfectedModel.draw();gl.clear(gl.DEPTH_BUFFER_BIT);View.render();hud(gx,gz)
+ drawLegs();draw();InfectedModel.draw();if(preview)return;gl.clear(gl.DEPTH_BUFFER_BIT);View.render();hud(gx,gz)
 }

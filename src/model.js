@@ -34,6 +34,7 @@ const InfectedModel=(()=>{
  shader(gl.FRAGMENT_SHADER,`
  in vec3 P,N,Q,L,C;in vec2 st;flat in float material;
  uniform sampler2D atlas,cloth,dermis;
+ ${lighting}
  uniform vec4 style;uniform vec3 eye;uniform float flash;
  out vec4 outCol;
  vec3 sampleTile(sampler2D t,vec2 p,vec2 offset){
@@ -76,15 +77,12 @@ const InfectedModel=(()=>{
    base*=.56+1.5*sampleTile(atlas,L.xy*3.+L.z*.8,vec2(.5));
   }
   float dist=length(Q);
-  float beam=smoothstep(.861,.988,Q.z/dist)/(1.+dist*dist*.036);
-  vec3 sun=normalize(vec3(-.74,.68,.28));
-  vec3 light=vec3(.23,.26,.29)+vec3(.82,.94,1.07)*max(0.,dot(n,sun));
-  light+=vec3(1.,.935,.86)*beam*(.14+.99*max(0.,dot(n,normalize(V+vec3(.38,.48,0.)))));
+  vec3 sun=normalize(vec3(-.55,.82,.34));
+  vec3 light=illumination(P,Q,n,V,0.)*.79+vec3(.12,.14,.16);
   light+=flash*vec3(2.,1.,.4)/(1.+dist*.35);
   vec3 color=base*light*1.32+wet*pow(max(dot(reflect(-V,n),sun),0.),23.);
   color*=.64+.36*smoothstep(.02,1.28,P.y);
-  float haze=1.-exp(-dist*dist*.00155);
-  outCol=vec4(mix(color,vec3(.11,.145,.16),haze),1.);
+  outCol=vec4(air(color,dist),1.);
  }`);
  gl.linkProgram(program);
  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
@@ -107,7 +105,7 @@ const InfectedModel=(()=>{
   count=stream(mesh.indices,gl.ELEMENT_ARRAY_BUFFER).count;gl.bindVertexArray(null)
  });
  function draw(){
-  gl.useProgram(program);gl.bindVertexArray(vao);
+  gl.useProgram(program);bindLights(program);gl.bindVertexArray(vao);
   gl.uniform3f(uniform('eye'),x,eyeY,z);
   gl.uniform4f(uniform('view'),sin(yaw),cos(yaw),sin(pitch),cos(pitch));
   gl.uniform2f(uniform('lens'),2*F/W,2*F/H);

@@ -2,20 +2,22 @@ function hud(gx,gz){
  let cx=W/2,cy=H/2,teal='#bad9cb',hot='#ec995f',paper='#fff7e8';
  h.clearRect(0,0,W,H);
  let grad=h.createRadialGradient(cx,cy,H*.18,cx,cy,W*.64);grad.addColorStop(0,'transparent');grad.addColorStop(1,hurt>0?'rgba(190,20,5,.74)':'rgba(0,6,9,.79)');h.fillStyle=grad;h.fillRect(0,0,W,H);
- for(let sign of [-1,1])for(let j of [-1,1]){
- let u=10.9*sign-x,w=11.8*j-z,v=7.6-eyeY,d=u*sin(yaw)+w*cos(yaw),q=d*cos(pitch)+v*sin(pitch);
- if(q>1){
- let px=cx+(u*cos(yaw)-w*sin(yaw))*F/q,py=cy-(v*cos(pitch)-d*sin(pitch))*F/q,r=F*4.7/q;
- let cone=h.createRadialGradient(px,py,0,px,py,r);cone.addColorStop(0,'#e1faffb0');cone.addColorStop(.28,'#b5eaff3a');cone.addColorStop(1,'#84d0ff00');h.fillStyle=cone;h.fillRect(px-r,py-r,2*r,2*r)
- }}
+ for(const [lx,lz,ly,park] of lights){
+  const u=lx-x,w=lz-z,v=ly-eyeY,d=u*sin(yaw)+w*cos(yaw),q=d*cos(pitch)+v*sin(pitch);
+  if(q<.6||Hotel.limit([x,eyeY,z],[u,v,w],1)<.998)continue;
+  const px=cx+(u*cos(yaw)-w*sin(yaw))*F/q,py=cy-(v*cos(pitch)-d*sin(pitch))*F/q,r=F*(park?1.86:1.09)/q;
+  const glow=h.createRadialGradient(px,py,0,px,py,r);
+  glow.addColorStop(0,'#ffdc9d94');glow.addColorStop(.23,'#ff993526');glow.addColorStop(1,'#ff741600');
+  h.fillStyle=glow;h.fillRect(px-r,py-r,2*r,2*r)
+ }
  h.shadowColor='#020506';h.shadowBlur=3;
  function txt(t,u,v,n=14,c=paper,align='left'){h.fillStyle=c;h.font='bold '+n+'px Consolas, monospace';h.textAlign=align;h.fillText(t,u,v)}
  function bar(u,v,r,p,c){h.fillStyle='#162327';h.fillRect(u,v,r,5);h.fillStyle=c;h.fillRect(u,v,r*clamp(p,0,1),5)}
  let dx=gx-x,dz=gz-z,dist=hypot(dx,dz),angle=atan2(dx,dz)-yaw,pct=charge/[9,12,14,12][phase];
  txt(phase<3?'RELAY  0'+(phase+1)+' / 03':'FINAL  /  EVAC',32,40,14,teal);
  txt(names[phase]+'   '+Math.floor(pct*100)+'%',32,69,22);bar(32,83,218,pct,teal);
- txt(dist<2.5?'HOLD POSITION':'ENTER THE RING',32,110,13,teal);
- if(dist>=2.5){
+ txt(dist<1.75?'HOLD POSITION':'ENTER THE RING',32,110,13,teal);
+ if(dist>=1.75){
  let behind=cos(angle)<=0,u=behind?(sin(angle)>0?W-52:52):clamp(cx+F*Math.tan(angle),52,W-52);
  txt((u<=52?'◀ ':u>=W-52?'▶ ':'◆ ')+Math.ceil(dist)+'m',u,H*.32,16,teal,'center')
  }
@@ -30,6 +32,7 @@ function hud(gx,gz){
  }
  bar(W-202,H-31,170,reload?1-reload/1.22:(xp-[0,6,17,34][tier])/[6,11,17,1][tier],tier===3?teal:hot);
  if(tier===3&&!reload)bar(W-202,H-31,170,1,teal);
+ txt('F   /   LIGHT '+(flashlight?'ON':'OFF'),32,H-91,12,flashlight?teal:hot);
  if(debug)txt(kills+' DOWN   /   '+crit+' RUPTURES',W-32,41,14,paper,'right');
  if(tipTime>0&&tip!=='STAND INSIDE THE GREEN RING')txt(tip,cx,H*.22,16,teal,'center');
  for(let e of foes)if(!e.dead){
@@ -76,7 +79,7 @@ function overlay(t,msg,action){
  playing=false;fire=aim=false;keys={};$('title').textContent=t;$('brief').textContent=msg;$('start').textContent=action+'    →';$('menu').style.display='flex';if(document.pointerLockElement)document.exitPointerLock()
 }
 let paused=false;
-function finish(win){paused=false;overlay(win?'EXTRACTED':'OVERRUN',kills+' kills · '+crit+' ruptures · '+Math.floor(time)+' seconds. '+(win?'Kiln 09 is back online.':'Keep moving and aim for the head.'),'Retry')}
+function finish(win){paused=false;overlay(win?'EXTRACTED':'OVERRUN',kills+' kills · '+crit+' ruptures · '+Math.floor(time)+' seconds. '+(win?'Hotel Orison is back online.':'Keep moving and aim for the head.'),'Retry')}
 function pause(){if(playing){paused=true;overlay('PAUSED','Progress saved for this run. Return to the green ring to continue charging.','Resume')}}
 $('start').onclick=()=>{
  if(!ac){ac=new AudioContext();noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);let a=noise.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=random()*2-1}
@@ -91,6 +94,7 @@ onkeydown=e=>{
  if(!playing)return;keys[e.code]=true;if(e.repeat)return;
  if(/^Digit[1-4]$/.test(e.code))Loadout.choose(+e.code.slice(-1)-1);
  if(!Loadout.swap&&e.code==='KeyV'&&!reload&&!fire&&!keys.Space&&!aim&&!View.inspect)View.inspect=1.96;
+ if(e.code==='KeyF'){flashlight=!flashlight;sound(820,140,.048,.08)}
  if(e.code==='KeyR')loadMag();if(e.code==='Escape')pause();
  if(['F3','F4','F6'].includes(e.code))e.preventDefault();
  if(e.code==='F3')debug=!debug;
@@ -113,5 +117,10 @@ function tick(now){
  requestAnimationFrame(tick)
 }
 $('start').disabled=true;
-Promise.all([InfectedModel.ready,...[environment,character,uniforms].map(im=>im.decode())]).then(()=>{$('start').disabled=false;$('start').textContent='Deploy   →'}).catch(()=>{$('err').textContent='Could not load the model or textures. Open the hosted game or use a local HTTP server.'});
+Promise.all([InfectedModel.ready,...[environment,character,uniforms].map(im=>im.decode())]).then(()=>{
+ reset();foes=[];x=1.04;z=-7.34;yaw=-.45;pitch=.226;
+ const preview=()=>{if(!playing&&$('title').textContent==='DEADSHIFT')render(true)};
+ preview();addEventListener('resize',preview);
+ $('menu').classList.add('loaded');
+ $('start').disabled=false;$('start').textContent='Deploy   →'}).catch(()=>{$('err').textContent='Could not load the model or textures. Open the hosted game or use a local HTTP server.'});
 requestAnimationFrame(tick)

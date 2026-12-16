@@ -8,7 +8,7 @@ const game=read('game').split('function resize')[0];
 vm.runInNewContext(math+`
  return {root,frame,point,mix,between,part(){},link(){},draw(){}}
 })();
-`+read('animation')+game+`
+`+read('animation')+read('navigation')+game+`
 function drawEquipment(gun,cell,cycle,flash){
  distance=Math.hypot(...cell[0].map((v,i)=>v-gun[0][i]));
  return Rig.point(gun,[0,0,.48])

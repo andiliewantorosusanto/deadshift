@@ -13,7 +13,7 @@ layout(location=0)in vec3 v;layout(location=1)in vec3 n;
 layout(location=2)in vec3 pos;layout(location=3)in vec3 size;
 layout(location=4)in vec4 col;layout(location=5)in vec4 rot;
 uniform vec3 eye;uniform vec4 view;uniform vec2 lens;
-out vec3 P,N,Q;out vec3 local;out vec4 C;
+out vec3 P,N,Q;out vec3 local;flat out vec4 C;
 vec3 turn(vec3 a){
  vec2 b=vec2(a.y*rot.w-a.z*rot.z,a.y*rot.z+a.z*rot.w);
  return vec3(a.x*rot.y+b.y*rot.x,b.x,b.y*rot.y-a.x*rot.x);
@@ -25,9 +25,10 @@ void main(){
  gl_Position=vec4(Q.xy*lens,Q.z*1.001-.061,Q.z);
 }`);
 compile(gl.FRAGMENT_SHADER,`
-in vec3 P,N,Q;in vec4 C;uniform float shot;uniform vec3 goal;out vec4 outCol;
+in vec3 P,N,Q;flat in vec4 C;uniform float shot;uniform vec3 goal;out vec4 outCol;
 in vec3 local;
-uniform sampler2D works, flesh, clothes;
+uniform sampler2D works, flesh, clothes, signs;
+${lighting}
 uniform vec3 eye;
 uniform vec2 bodies[38];uniform int count;
 vec3 tile(sampler2D atlas,vec2 uv,vec2 offset){
@@ -45,33 +46,37 @@ void main(){
  float wet=0.;
  if(ground){
  vec3 floorTex=tile(works,P.xz*.243,vec2(0));
- base=floorTex*.84;
- wet=smoothstep(.12,.4,floorTex.g);
- if(abs(abs(P.x)-3.)<.055 && fract(P.z*.32)<.72 && floorTex.r>.27)base*=vec3(1.55,1.22,.64);
+ float edge=max(abs(P.x),abs(P.z));
+ if(edge<8.){
+  base=floorTex*vec3(.89,.87,.79);
+  vec2 seam=abs(fract(P.xz*1.2)-.5);
+  base*=.66+.34*smoothstep(.001,.019,min(seam.x,seam.y));
+  wet=smoothstep(.09,.37,floorTex.g);
+ }else if(edge<11.){
+  vec2 f=abs(fract(P.xz*1.65)-.5);
+  base=(mod(floor(P.x*1.65+.5)+floor(P.z*1.65+.5),2.)==0.?vec3(.55,.49,.4):vec3(.21,.21,.19))*(.46+floorTex*1.44);
+  base*=.55+.45*smoothstep(0.,.018,min(f.x,f.y));wet=.39;
+ }else{
+  base=vec3(.34,.126,.09)*(.35+floorTex*1.7)*(.82+.18*cos(P.x*18.)*cos(P.z*18.));
+ }
  }else if(id==2.){
- base=tile(works,uv/5.4,vec2(.5,0))*.94;
+  vec3 patina=tile(works,uv/3.9,vec2(.5,0));
+  base=vec3(.68,.596,.446)*(.23+patina*1.59);
+  if(P.y<1.04)base*=vec3(.34,.44,.33);
+  if(P.y<3.18)base*=.86+.14*smoothstep(.05,.12,abs(fract(uv.x*4.)-.5));
+ }else if(id>=20.){
+  float i=id-20.;
+  vec2 st=clamp(vec2(.5+local.x*.499,.5-local.y*.499),.002,.998);
+  base=texture(signs,(vec2(mod(i,4.),floor(i*.25))+st)*.25).rgb;
  }else if(id==7.||id==9.){
   base=tile(works,front,vec2(.5))*C.rgb*2.39;
  }else if(C.a==0.){
- vec3 metal=tile(works,uv*.54,vec2(0.,.5));
- base=base*(.38+metal*3.35);
- wet=.22;
+  vec3 metal=tile(works,uv*.54,vec2(0.,.5));
+  base*=.39+metal*2.69;wet=.09;
  }
- vec3 moon=normalize(vec3(-.54,.82,.34));
- float diff=max(0.,dot(n,moon));
- vec3 light=vec3(.18,.207,.235)+diff*vec3(.43,.51,.59);
- float beam=smoothstep(.867,.992,Q.z/dist);
- float lamp=beam/(1.+dist*dist*.036);
- light+=vec3(1.,.92,.79)*lamp*(.56+.82*max(dot(n,V),0.));
- vec3 g=P-goal;light+=vec3(.16,.47,.39)/(1.+dot(g,g)*.54);
- vec3 a=vec3(abs(P.x)-11.,P.y-2.,mod(P.z+5.,10.)-5.);
- light+=vec3(4.7,1.32,.32)/(1.+dot(a,a)*.56);
- vec3 b=vec3(mod(P.x+4.,8.)-4.,P.y-3.5,abs(P.z)-12.45);
- light+=vec3(3.5,1.55,.54)/(1.+dot(b,b)*.78);
- float rim=pow(1.-abs(dot(n,V)),3.);
- vec3 refl=reflect(-V,n);
- vec3 shine=vec3(.46,.61,.73)*pow(max(0.,dot(refl,moon)),18.);
- shine+=vec3(1.,.78,.51)*pow(max(0.,dot(refl,normalize(-b))),34.);
+ vec3 light=illumination(P,Q,n,V,wet);
+ vec3 g=P-goal;light+=vec3(.09,.38,.29)/(1.+dot(g,g)*.97);
+ vec3 shine=vec3(.23,.31,.4)*outside(P)*pow(max(0.,dot(reflect(-V,n),normalize(vec3(-.48,.84,-.27)))),22.);
  if(ground||P.y<.06){
  float shadow=1.;
  for(int i=0;i<38;i++){
@@ -79,15 +84,20 @@ void main(){
  vec2 d=P.xz-bodies[i];
  shadow*=.12+.88*smoothstep(0.,1.,sq(d*vec2(1.35,2.22)));
  }
- light*=max(.035,shadow);
+ // Darken the seams where the planted beds and hotel walls meet the ground.
+ vec2 bed=abs(abs(P.xz)-4.49)-2.17;
+ float edge=max(abs(P.x),abs(P.z));
+ float contact=smoothstep(0.,.48,length(max(bed,vec2(0.))));
+ if(edge>8.)contact=smoothstep(0.,.53,min(abs(edge-11.),abs(edge-16.)));
+ light*=max(.035,shadow)*(.54+.46*contact);
  shine*=shadow;
  }
  light*=.58+.42*smoothstep(-.1,1.35,P.y);
- if(id>=3.&&id<=7.)light+=vec3(.2,.27,.32)*rim;
- vec3 color=base*(light+shot*vec3(2.,1.,.4)/(1.+dist*.35)+max(C.a,0.))+shine*wet*.51;
- vec3 fog=mix(vec3(.095,.131,.15),vec3(.225,.267,.29),smoothstep(-.15,.53,Q.y/dist));
- float haze=1.-exp(-dist*dist*.00155);
- outCol=vec4(mix(color,fog,haze),1.);
+ float emit=max(C.a,0.);
+ if(C.a==2.)emit*=weather.z;
+ if(id>=20.)emit=id==20.?1.12:(id==33.?.93:.42);
+ vec3 color=base*(light+shot*vec3(2.,1.,.4)/(1.+dist*.35)+emit)+shine*wet*.51;
+ outCol=vec4(air(color,dist),1.);
 }`);
 gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);
 const U=k=>gl.getUniformLocation(prog,k);
@@ -106,6 +116,22 @@ function textureMap(src,unit,name){
 }
 const environment=textureMap('assets/materials.png',0,'works'),character=textureMap('assets/infected.png',1,'flesh');
 const uniforms=textureMap('assets/wardrobe.png',3,'clothes');
+// One atlas for enamel number plates, the EXIT light and the hotel sign.
+{
+ const atlas=document.createElement('canvas');atlas.width=2048;atlas.height=512;
+ const ctx=atlas.getContext('2d');
+ for(let i=0;i<14;i++){
+  let x=i%4*512,y=Math.floor(i/4)*128;
+  ctx.fillStyle=i===13?'#173522':'#130f0b';ctx.fillRect(x,y,512,128);
+  ctx.strokeStyle=i===0?'#663921':'#916a41';ctx.lineWidth=4;ctx.strokeRect(x+9,y+9,494,110);
+  ctx.font=i===0?'bold 65px Georgia,serif':'bold 84px Georgia,serif';
+  ctx.textAlign='center';ctx.fillStyle=i===0?'#ff7e42':i===13?'#a7ffd4':'#ffdda0';
+  ctx.fillText(i===0?'H O T E L   O R I S O N':i===13?'EXIT':i===8?'RECEPTION':String(100+i),x+256,y+(i===0?87:94),450);
+ }
+ gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas);
+ gl.generateMipmap(gl.TEXTURE_2D);gl.uniform1i(U('signs'),2)
+}
 const coords=new Float32Array(76);
 function mesh(kind){
  let data=[];
