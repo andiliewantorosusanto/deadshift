@@ -9,15 +9,20 @@ const Hotel=(()=>{
   }
  }
  const empty=[];
- function free(x,z,r=.28){
-  if(abs(x)>16-r||abs(z)>16-r)return false;
-  for(const [l,u,b,t] of cells.get(key(x,z))||empty)
-   if(x>l-r&&x<u+r&&z>b-r&&z<t+r)return false;
-  return true
+ function reset(){cells.clear();solids.length=0;open=null;last=-1;dist.fill(32767)}
+ function floorAt(x,z,r=.28){
+  let y=0;
+  for(const [l,u,b,t,h] of cells.get(key(x,z))||empty)
+   if(x>l-r&&x<u+r&&z>b-r&&z<t+r)y=max(y,h);
+  return y
  }
- function move(x,z,u,v,r=.28){
-  if(free(x+u,z,r))x+=u;
-  if(free(x,z+v,r))z+=v;
+ function free(x,z,r=.28,y=0){
+  if(abs(x)>16-r||abs(z)>16-r)return false;
+  return floorAt(x,z,r)<=y
+ }
+ function move(x,z,u,v,r=.28,y=0){
+  if(free(x+u,z,r,y))x+=u;
+  if(free(x,z+v,r,y))z+=v;
   return [x,z]
  }
  function limit([x,y,z],[u,v,w],end){
@@ -39,7 +44,7 @@ const Hotel=(()=>{
   let start=index(x,z);
   if(!open[start]){
    let best=Infinity;
-   for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++){
+   for(let j=-8;j<=8;j++)for(let i=-8;i<=8;i++){
     let k=index(x,z)+i+j*N,d=hypot(px(k)-x,pz(k)-z);
     if(open[k]&&d<best){best=d;start=k}
    }
@@ -71,5 +76,5 @@ const Hotel=(()=>{
   }
   return angle??atan2(dx,dz)
  }
- return {add,free,move,limit,clear,update,direction,reachable:(x,z)=>dist[index(x,z)]<32767}
+ return {reset,floorAt,add,free,move,limit,clear,update,direction,reachable:(x,z)=>dist[index(x,z)]<32767}
 })();

@@ -2,11 +2,30 @@
 
 [Play in your browser](https://andiliewantorosusanto.github.io/deadshift/)
 
-A single-player survival shooter set at Hotel Orison. Follow the courtyard paths to the first relay, then visit rooms 105 and 111 and return to reception. The ground floor is playable. Upper balconies are scenery. Stand inside each relay ring to charge it, then hold the extraction pad. The head is the only weak point for every enemy. Headshots kill only the zombie hit. Chain ruptures within 1.55 seconds for a streak. Each firearm keeps its own ammo count when you switch.
+Start at Hotel Orison reception and climb twelve floors to the rooftop. Reach the marked lift at the end of each combat floor. Gear and health carry over. Each ascent adds 8 points and restores up to 12 HP.
+
+| Floor | Objective |
+| --- | --- |
+| 01 Reception | Cross the courtyard park and enter the north lift |
+| 02 Fire doors | Stay in each door ring for 5 and 7 seconds. Stepping out pauses progress |
+| 03 Laundry | Jump onto three marked carts while fighting |
+| 04 Infirmary | Heal and shop for 30 seconds |
+| 05 Room service | Return two batteries to the central station, one at a time |
+| 06 Ballroom | Defeat 12 infected |
+| 07 Blackout | Restore three circuits to light the suites |
+| 08 Maintenance | Land on three platforms and activate ventilation |
+| 09 Quarantine | Find two access items and hold the door controls |
+| 10 Sky lounge | Heal and shop for 25 seconds |
+| 11 Penthouse | Activate two transmitters and survive a 20-second lockdown |
+| 12 Rooftop | Call for rescue, survive 35 seconds and enter the boarding ring |
+
+The recovery floors heal 7 HP per second, even in the shop. Their countdown continues while shopping. Close the shop and press E to leave early. Elsewhere the shop pauses the action.
+
+The head is the only weak point for every enemy. Headshots kill only the zombie hit. Chain ruptures within 1.55 seconds for a streak. Each firearm keeps its own ammo count when you switch.
 
 ## Run economy
 
-Carry two guns plus the permanent knife. Start with a Glock 17, 15 loaded and 30 in reserve. A kill pays 1 point, a headshot kill pays 2 total, and each completed relay pays 8. Purchases and points reset on a new run.
+Carry two guns plus the permanent knife. Start with a Glock 17, 15 loaded and 30 in reserve. A kill pays 1 point, a headshot kill pays 2 total, and each ascent pays 8. Purchases and points reset on a new run.
 
 Press **B** to pause and shop. Select with **1–6** or the wheel. **Enter** or left click buys and equips. **B** returns to play. The other keys apply immediately to the selected item.
 
@@ -37,7 +56,9 @@ Use a desktop browser with WebGL 2 and hardware acceleration. Select **Deploy** 
 | --- | --- |
 | Move and sprint | WASD and left Shift |
 | Look | Mouse or arrow keys |
-| Fire | Left click or Space |
+| Fire | Left click or H |
+| Jump | Space |
+| Leave recovery early | E |
 | Focus | Right click |
 | Toggle flashlight | F |
 | Reload | R |
@@ -54,9 +75,10 @@ From the project folder, run `python -m http.server 8000 --bind 127.0.0.1` and o
 
 - `index.html` and `style.css` contain the menu and canvas layout.
 - `src/renderer.js` sets up WebGL, materials, textures and batched meshes.
-- `src/world.js` builds the hotel, park, fixtures, enemy types and initial state.
+- `src/world.js` builds the lobby and park and defines enemy types and initial state.
+- `src/tower.js` owns the active floor, objectives, jumps, timed doors and rooftop arrival. Run `node tests/tower.cjs` to check progression.
 - `src/lighting.js` shares local lights, flashlight falloff, fog and lightning between the environment and infected shaders.
-- `src/navigation.js` handles collisions, line of sight and the shared distance field. Run `node tests/hotel.cjs` to check the 48 routes from spawn points to objectives.
+- `src/navigation.js` handles collisions, line of sight and the shared distance field. Run `node tests/hotel.cjs` to check the 48 routes across the lobby.
 - `src/infected.js` drives the 17 bones, stance and swing phases, attack, jaw and hit volumes.
 - `src/model.js` loads `assets/infected.glb` once and skins it on the GPU. All five types share the mesh. Their proportions and materials are set in the shader.
 - Run `node tools/sculpt.cjs` to regenerate the GLB after editing its cross sections, facial features or joint weights. The GLB stores the rest pose. Animation and surface textures are applied by the game.

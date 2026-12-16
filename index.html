@@ -8,8 +8,8 @@
 </head>
 <body>
 <canvas id="scene"></canvas><canvas id="ui"></canvas>
-<section id="menu"><b>Containment &nbsp; / &nbsp; Hotel Orison</b><h1 id="title">DEADSHIFT</h1><p id="brief">Restore power in the courtyard and rooms 105 and 111. Return to reception for extraction. Ammo is limited. Press B to restock, upgrade or trade weapons.</p><button id="start" disabled>Loading assets…</button>
-<small>WASD Move · Shift Sprint · F Flashlight · Mouse Aim · LMB Fire<br>B Shop · 1–6 Weapons · V Inspect · R Reload · RMB Focus · Esc Pause · F3 Diagnostics</small></section><div id="err"></div>
+<section id="menu"><b>Containment &nbsp; / &nbsp; Hotel Orison</b><h1 id="title">DEADSHIFT</h1><p id="brief">Climb twelve floors of Hotel Orison. Cross the courtyard, take the lift and reach the rooftop rescue. Your gear travels with you.</p><button id="start" disabled>Loading assets…</button>
+<small>WASD Move · Shift Sprint · Space Jump · F Flashlight · Mouse Aim · LMB Fire<br>B Shop · 1–6 Weapons · V Inspect · R Reload · RMB Focus · Esc Pause · F3 Diagnostics</small></section><div id="err"></div>
 <script>
 const startButton=document.getElementById('start');
 const sceneContext=document.getElementById('scene').getContext('webgl2',{antialias:true,alpha:false});
@@ -17,10 +17,10 @@ if(!sceneContext){
  startButton.textContent='WebGL 2 unavailable';
  document.getElementById('brief').textContent='Hotel Orison needs WebGL 2. Enable graphics acceleration and restart your browser, or try a desktop browser with WebGL 2 support.';
 }else{
- for(const name of ['lighting','navigation','renderer','world','infected','rig','model','player','equipment','animation','game','interface']){
+ for(const name of ['lighting','navigation','renderer','world','infected','rig','model','player','equipment','animation','tower','game','interface']){
   const script=document.createElement('script');
   script.async=false;
-  script.src='src/'+name+'.js?v=9';
+  script.src='src/'+name+'.js?v=10';
   script.onerror=()=>{document.getElementById('err').textContent='Could not load '+name+'.js. Refresh the page to retry.'};
   document.body.appendChild(script);
  }

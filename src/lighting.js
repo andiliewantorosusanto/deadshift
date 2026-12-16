@@ -1,8 +1,8 @@
 // Both WebGL programs use the same lights. Work in wing coordinates to evaluate
 // only nearby fixtures, regardless of how many rooms surround the garden.
 const lighting=`
-uniform vec3 weather;
-float outside(vec3 p){return 1.-smoothstep(7.45,8.32,max(abs(p.x),abs(p.z)));}
+uniform vec3 weather;uniform float storey,restored;
+float outside(vec3 p){if(storey>11.)return 1.;if(storey>1.)return 0.;return 1.-smoothstep(7.45,8.32,max(abs(p.x),abs(p.z)));}
 vec3 fixture(vec3 d,vec3 n,vec3 V,vec3 tint,float wet){
  float r=dot(d,d);vec3 l=d*inversesqrt(.001+r);
  float spec=pow(max(dot(reflect(-V,n),l),0.),32.);
@@ -16,6 +16,23 @@ vec3 illumination(vec3 p,vec3 q,vec3 n,vec3 V,float wet){
  float cone=length(offset);
  float beam=(.16*(1.-smoothstep(.19,.68,cone))+.51*(1.-smoothstep(.175,.315,cone))+.47*exp(-cone*cone*58.));
  light+=weather.x*vec3(1.,.94,.78)*beam*(.25+1.89*max(0.,dot(n,V)))/(1.+.014*r*r);
+ if(storey>1.){
+  if(storey<12.){
+   vec2 grid=round(p.xz/8.)*8.-p.xz;
+   float band=round(p.z/8.);
+   vec3 tint=band==0.?vec3(.93,1.43,1.57):vec3(2.92,1.39,.56);
+   if(storey==4.||storey==10.)tint=vec3(1.7,4.,3.);
+   if(storey==7.&&band+1.>=restored)tint=vec3(1.1,.14,.04);
+   light+=fixture(vec3(grid.x,3.48-p.y,grid.y),n,V,tint*weather.z,wet);
+   light+=tint*.045;
+  }
+  if(storey>11.){
+   vec3 pad=vec3(-p.x,3.8-p.y,3.-p.z);
+   light+=fixture(pad,n,V,vec3(1.8,2.5,3.),wet);
+   if(p.y>1.&&length(p.xz-vec2(0.,3.))<7.)light+=vec3(.24,.29,.32);
+  }
+  return light;
+ }
  vec2 a=abs(p.xz);
  bool east=a.x>a.y;
  float signWing=east?sign(p.x):sign(p.z);
@@ -40,6 +57,8 @@ vec3 air(vec3 col,float d){
 }
 `;
 function bindLights(program){
+ gl.uniform1f(gl.getUniformLocation(program,'restored'),Tower.index);
+ gl.uniform1f(gl.getUniformLocation(program,'storey'),Tower.level);
  gl.uniform3f(gl.getUniformLocation(program,'weather'),+flashlight,storm,voltage)
 }
 function weatherTick(){

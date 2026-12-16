@@ -13,11 +13,19 @@ function hud(gx,gz){
  h.shadowColor='#020506';h.shadowBlur=3;
  function txt(t,u,v,n=14,c=paper,align='left'){h.fillStyle=c;h.font='bold '+n+'px Consolas, monospace';h.textAlign=align;h.fillText(t,u,v)}
  function bar(u,v,r,p,c){h.fillStyle='#162327';h.fillRect(u,v,r,5);h.fillStyle=c;h.fillRect(u,v,r*clamp(p,0,1),5)}
- let dx=gx-x,dz=gz-z,dist=hypot(dx,dz),angle=atan2(dx,dz)-yaw,pct=charge/[9,12,14,12][phase];
- txt(phase<3?'RELAY  0'+(phase+1)+' / 03':'FINAL  /  EVAC',32,40,14,teal);
- txt(names[phase]+'   '+Math.floor(pct*100)+'%',32,69,22);bar(32,83,218,pct,teal);
- txt(dist<1.75?'HOLD POSITION':'ENTER THE RING',32,110,13,teal);
- if(dist>=1.75){
+ const T=Tower,kind=T.kind,dist=hypot(gx-x,gz-z),angle=atan2(gx-x,gz-z)-yaw;
+ const timed=kind==='rest'||kind==='survive',hold=kind==='hold'||kind==='gate';
+ const count=kind==='hunt'?'   '+min(T.duration,kills-T.startKills)+'/'+T.duration:
+  timed||hold?'   '+Math.ceil(max(0,T.duration-T.progress))+'s':'';
+ txt('F'+String(T.level).padStart(2,'0')+' / 12   '+floors[T.level][0],32,40,14,teal);
+ txt(T.task[3].toUpperCase()+count,32,69,19);
+ const total=floors[T.level].length-1;
+ bar(32,83,246,(T.index+T.fraction)/total,teal);
+ const hint=T.rest?'B SHOP   /   E LEAVE EARLY':kind==='jump'?'SPACE   /   LAND ON THE STRIPES':
+  kind==='hunt'?'ELIMINATE THE INFECTED':kind==='survive'?'STAY ALIVE   /   KEEP MOVING':
+  hold&&dist<1.55?'HOLD POSITION':T.carry?'CARRYING   /   REACH THE RING':kind==='board'?'ENTER THE LANDING ZONE':'REACH THE RING';
+ txt(hint,32,110,13,T.carry?hot:teal);
+ if(dist>=1.55&&!timed&&kind!=='hunt'){
  let behind=cos(angle)<=0,u=behind?(sin(angle)>0?W-52:52):clamp(cx+F*Math.tan(angle),52,W-52);
  txt((u<=52?'◀ ':u>=W-52?'▶ ':'◆ ')+Math.ceil(dist)+'m',u,H*.32,16,teal,'center')
  }
@@ -36,7 +44,7 @@ function hud(gx,gz){
  if(Loadout.recent>0)txt('+'+Loadout.reward+' PT',W-32,69,15,teal,'right');
  txt('F   /   LIGHT '+(flashlight?'ON':'OFF'),32,H-91,12,flashlight?teal:hot);
  if(debug)txt(kills+' DOWN   /   '+crit+' HEADSHOTS',W-32,93,14,paper,'right');
- if(tipTime>0&&tip!=='STAND INSIDE THE GREEN RING')txt(tip,cx,H*.22,16,teal,'center');
+ if(tipTime>0)txt(tip,cx,H*.22,16,teal,'center');
  for(let e of foes)if(!e.dead){
  let [u,v,w]=pose(e).weak;u-=x;w-=z;v-=eyeY;let d=u*sin(yaw)+w*cos(yaw),l=u*cos(yaw)-w*sin(yaw),q=d*cos(pitch)+v*sin(pitch);
  if(q>0.2){
@@ -70,6 +78,11 @@ function hud(gx,gz){
   let label='HEADSHOT'+(Impact.chain>1?'  ×'+Impact.chain:'');
   txt(label,cx,cy+57+bump,16,hot,'center');
   h.restore()
+ }
+ if(T.level>1&&T.elapsed<.55){
+  const side=W*.5*(1-smooth(.03,.55,T.elapsed));
+  h.fillStyle='#101617';h.fillRect(0,0,side,H);h.fillRect(W-side,0,side,H);
+  h.fillStyle='#b19666';h.fillRect(side,0,2,H);h.fillRect(W-side-2,0,2,H)
  }
  if(debug){
  h.fillStyle='#061011df';h.fillRect(20,130,251,127);
@@ -121,10 +134,10 @@ const Shop={
   }
   function rect(x,y,width,height,color){h.fillStyle=color;h.fillRect(x,y,width,height)}
   rect(0,0,900,516,'#101516');rect(0,0,900,3,amber);
-  text('HOTEL ORISON   /   PAUSED',24,29,12,dim);
+  text(Tower.rest?'RECOVERY   /   '+Math.ceil(Tower.duration-Tower.progress)+'s   /   HP '+Math.ceil(hp):'HOTEL ORISON   /   PAUSED',24,29,12,dim);
   text('ARMORY',24,65,30);text(L.count()+' / 2 GUNS    +    KNIFE',312,61,14,mint);
   text(L.points+' PT',875,63,26,amber,true);
-  text('KILL +1    HEADSHOT +2    RELAY +8',24,90,13,dim);
+  text('KILL +1    HEADSHOT +2    FLOOR +8',24,90,13,dim);
   text('RESALE 60%   /   AMMO EXCLUDED',875,90,13,dim,true);
   L.names.forEach((name,j)=>{
    const y=110+j*54,active=i===j;
@@ -163,8 +176,8 @@ function overlay(t,msg,action){
  playing=false;fire=aim=false;keys={};$('title').textContent=t;$('brief').textContent=msg;$('start').textContent=action+'    →';$('menu').style.display='flex';if(document.pointerLockElement)document.exitPointerLock()
 }
 let paused=false;
-function finish(win){paused=false;overlay(win?'EXTRACTED':'OVERRUN',kills+' kills · '+crit+' headshots · '+Math.floor(time)+' seconds. '+(win?'Hotel Orison is back online.':'Keep moving and aim for the head.'),'Retry')}
-function pause(){if(playing){paused=true;overlay('PAUSED','Progress saved for this run. Return to the green ring to continue charging.','Resume')}}
+function finish(win){paused=false;overlay(win?'EXTRACTED':'OVERRUN','Floor '+Tower.level+' · '+kills+' kills · '+crit+' headshots · '+Math.floor(time)+' seconds. '+(win?'Helicopter extraction complete.':'Keep moving and aim for the head.'),'Retry')}
+function pause(){if(playing){paused=true;overlay('PAUSED','Your floor and gear are saved for this run.','Resume')}}
 $('start').onclick=()=>{
  if(!ac){ac=new AudioContext();noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);let a=noise.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=random()*2-1}
  ac.resume();if(!paused)reset();stamp=performance.now();frames=0;paused=false;playing=true;$('menu').style.display='none';ui.requestPointerLock?.()?.catch(()=>say('ARROWS TO TURN   /   CLICK TO RETRY MOUSE LOCK'))
@@ -188,15 +201,17 @@ onkeydown=e=>{
   return
  }
  keys[e.code]=true;
- if(e.code==='Space')Loadout.tap=.12;
+ if(e.code==='Space'){e.preventDefault();Tower.jump=true}
+ if(e.code==='KeyH')Loadout.tap=.12;
+ if(e.code==='KeyE'&&Tower.rest){Tower.enter(Tower.level+1);return}
  if(/^Digit[1-6]$/.test(e.code))Loadout.choose(+e.code.slice(-1)-1);
- if(!Loadout.swap&&e.code==='KeyV'&&!reload&&!fire&&!keys.Space&&!aim&&!View.inspect)View.inspect=1.96;
+ if(!Loadout.swap&&e.code==='KeyV'&&!reload&&!fire&&!keys.KeyH&&!aim&&!View.inspect)View.inspect=1.96;
  if(e.code==='KeyF'){flashlight=!flashlight;sound(820,140,.048,.08)}
  if(e.code==='KeyR')loadMag();if(e.code==='Escape')pause();
  if(['F3','F4','F6'].includes(e.code))e.preventDefault();
  if(e.code==='F3')debug=!debug;
  if(e.code==='F4'){scale=scale===1?1.25:scale===1.25?.75:1;resize()}
- if(debug&&e.code==='F6')for(let i=0;i<5&&foes.length<38;i++)spawn(i)
+ if(debug&&!Tower.rest&&e.code==='F6')for(let i=0;i<5&&foes.length<38;i++)spawn(i)
 };
 onwheel=e=>{
  if(!playing||!e.deltaY)return;
@@ -209,9 +224,16 @@ onwheel=e=>{
 };
 onkeyup=e=>keys[e.code]=false;
 addEventListener('resize',()=>{if(Shop.open)Shop.draw()});
-let last=0;
+let last=0,shopClock=0;
 function tick(now){
  let dt=min(.06,(now-last)/1000);last=now;
+ if(playing&&Shop.open&&Tower.rest){
+  const remaining=Math.ceil(Tower.duration-Tower.progress),before=Math.ceil(hp);
+  const dtShop=clamp((now-shopClock)/1000,0,.5);
+  time+=dtShop;Tower.elapsed+=dtShop;Tower.recover(dtShop);
+  if(Shop.open&&(Math.ceil(hp)!==before||Math.ceil(Tower.duration-Tower.progress)!==remaining))Shop.draw()
+ }
+ shopClock=now;
  if(playing&&!Shop.open){
  frames++;if(now-stamp>650){fps=max(1,Math.round(frames*1000/(now-stamp)));frames=0;stamp=now}
  step(dt);if(playing)render()

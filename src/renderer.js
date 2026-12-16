@@ -47,7 +47,7 @@ void main(){
  if(ground){
  vec3 floorTex=tile(works,P.xz*.243,vec2(0));
  float edge=max(abs(P.x),abs(P.z));
- if(edge<8.){
+ if(edge<8.||storey>11.){
   base=floorTex*vec3(.89,.87,.79);
   vec2 seam=abs(fract(P.xz*1.2)-.5);
   base*=.66+.34*smoothstep(.001,.019,min(seam.x,seam.y));
@@ -88,7 +88,8 @@ void main(){
  vec2 bed=abs(abs(P.xz)-4.49)-2.17;
  float edge=max(abs(P.x),abs(P.z));
  float contact=smoothstep(0.,.48,length(max(bed,vec2(0.))));
- if(edge>8.)contact=smoothstep(0.,.53,min(abs(edge-11.),abs(edge-16.)));
+ if(storey>1.)contact=1.;
+ else if(edge>8.)contact=smoothstep(0.,.53,min(abs(edge-11.),abs(edge-16.)));
  light*=max(.035,shadow)*(.54+.46*contact);
  shine*=shadow;
  }

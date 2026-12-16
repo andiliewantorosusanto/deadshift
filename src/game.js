@@ -106,11 +106,11 @@ function step(dt){
  yaw+=dt*2.2*((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0));
  pitch=clamp(pitch+dt*1.2*((keys.ArrowUp?1:0)-(keys.ArrowDown?1:0)),-1.29,1.29);
  let u=(keys.KeyD?1:0)-(keys.KeyA?1:0),v=(keys.KeyW?1:0)-(keys.KeyS?1:0),speed=(aim?2.7:keys.ShiftLeft?6.2:4.25)*dt/max(1,hypot(u,v));
- [x,z]=Hotel.move(x,z,(v*sin(yaw)+u*cos(yaw))*speed,(v*cos(yaw)-u*sin(yaw))*speed);
+ Tower.move(dt,(v*sin(yaw)+u*cos(yaw))*speed,(v*cos(yaw)-u*sin(yaw))*speed);
  Hotel.update(x,z);
  View.update(dt,!!(u||v));
  if(u||v)walk+=speed*2.6;
- eyeY=1.58+.026*sin(walk*2);
+ eyeY=1.58+Tower.y+.026*sin(walk*2);
  if(reload&&!Loadout.swap){
   const before=reload;
   reload=max(0,reload-dt);
@@ -124,11 +124,7 @@ function step(dt){
  Loadout.trigger(dt);
  if(Loadout.shots.length)Loadout.shots=Loadout.shots.filter(s=>advanceShot(s,worldDt));
  dt=worldDt;
- spawnIn-=dt;
- if(spawnIn<=0){
- spawnIn=[2.4,1.65,1.12,.85][phase];
- for(let j=0;j<=phase&&foes.length<38;j++)spawn(Math.floor(random()*min(phase+2,5)))
- }
+ Tower.wave(dt);
  for(let e of foes){
  if(e.dead){e.dead+=dt;continue}
  let t=types[e.t],d=hypot(x-e.x,z-e.z)||.001;
@@ -161,12 +157,7 @@ function step(dt){
  foes=foes.filter(e=>e.dead<1.15);
  for(let f of fx){f.life-=dt;f.v[1]-=dt*10;for(let j=0;j<3;j++)f.p[j]+=dt*f.v[j]}
  fx=fx.filter(f=>f.life>0&&f.p[1]>0);
- if(hypot(x-pads[phase][0],z-pads[phase][1])<1.75){
- charge+=dt;
- if(charge>=[9,12,14,12][phase]){
- if(phase===3)return finish(true);
- phase++;charge=0;Loadout.points+=8;hp=min(100,hp+35);say('RELAY ONLINE   /   +8 PT   +35 HP');sound(245,840,.55,.2)
- }}
+ Tower.advance(dt)
 }
 function resize(){
  W=innerWidth;H=innerHeight;
@@ -177,14 +168,15 @@ function resize(){
 }
 onresize=resize;resize();
 function render(preview=false){
- let [gx,gz]=pads[phase];F=H*(.873+.39*focus+.019*Math.exp(-Impact.age*19)*sin(Impact.age*53));instances=0;
+ let [gx,gz]=Tower.goal();F=H*(.873+.39*focus+.019*Math.exp(-Impact.age*19)*sin(Impact.age*53));instances=0;
  weatherTick();bindLights(prog);
  gl.clearColor(.048+storm*.18,.072+storm*.21,.089+storm*.24,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
  gl.uniform3f(U('eye'),x,eyeY,z);gl.uniform3f(U('goal'),gx,.6,gz);gl.uniform4f(U('view'),sin(yaw),cos(yaw),sin(pitch),cos(pitch));gl.uniform2f(U('lens'),2*F/W,2*F/H);gl.uniform1f(U('shot'),slot===3?0:max(0,kick*3-2));
  for(let i=0;i<foes.length;i++){coords[2*i]=foes[i].x;coords[2*i+1]=foes[i].z}
  gl.uniform2fv(U('bodies[0]'),coords);gl.uniform1i(U('count'),foes.length);
  for(let b of batches){b.a.set(b.world);b.i=b.world.length}
- if(!preview)for(let i=0;i<32;i++){let a=i*PI/16;box(gx+1.72*sin(a),.033,gz+1.72*cos(a),.267,.032,.056,0x8ec4ae,a,0,.76)}
+ if(!preview)Tower.draw();
+ if(Tower.level===1||Tower.level===12)
  for(let i=0;i<480;i++){
  let y=7-((i*1.79+time*8)%7);
  let rx=(i*3.731%15)-7.5+y*.085,rz=(i*8.4823%15)-7.5;

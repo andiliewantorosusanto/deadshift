@@ -11,7 +11,7 @@ assert(Hotel.clear(0,9,0,13));
 assert(!Hotel.free(4,4));
 assert(!Hotel.free(3.5,13));
 let passed=0;
-for(const [X,Z] of pads){
+for(const [X,Z] of [[0,0],[13.45,0],[-13.45,0],[0,-13.45]]){
  assert(Hotel.free(X,Z));
  Hotel.update(X,Z);
  for(let [x,z] of entries){

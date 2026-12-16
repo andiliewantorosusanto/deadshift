@@ -17,6 +17,7 @@ function drawArms(){}
 let x=0,z=0,phase=0,time=0,walk=0,focus=0,ammo=2,reload=0,fire=false,aim=false,
  cool=0,kick=0,slow=0,hit=0,hurt=0,tipTime=0,yaw=0,pitch=0,eyeY=1.58,
  foes=[],fx=[],spawnIn=99,hp=100,ac=null,pads=[[20,20]],keys={},distance;
+const Tower={y:0,move(){},wave(){},advance(){}};
 function sound(){}
 function say(){}
 Loadout.reset();assert.equal(slot,2);assert.equal(Loadout.points,0);

@@ -67,7 +67,7 @@ const Loadout={
  },
  release(){this.tap=this.pending=0;this.held=false},
  trigger(dt){
-  const down=!!(fire||keys.Space);
+  const down=!!(fire||keys.KeyH);
   if(down&&!this.held)this.tap=.12;
   this.held=down;
   if(this.swap||reload){this.tap=this.pending=0;return}
@@ -126,9 +126,9 @@ const View={
  update(dt,moving){
   this.age+=dt;
   this.motion+=(Number(moving)-this.motion)*(1-Math.exp(-dt*15));
-  this.sprint+=(Number(!!(moving&&keys.ShiftLeft&&!aim&&!fire&&!keys.Space&&!reload))-this.sprint)*(1-Math.exp(-dt*16));
+  this.sprint+=(Number(!!(moving&&keys.ShiftLeft&&!aim&&!fire&&!keys.KeyH&&!reload))-this.sprint)*(1-Math.exp(-dt*16));
   this.swayX*=Math.exp(-dt*11);this.swayY*=Math.exp(-dt*11);
-  if(fire||keys.Space)this.inspect=0;
+  if(fire||keys.KeyH)this.inspect=0;
   else if(reload||aim)this.inspect=max(0,min(.48,this.inspect)-dt*5);
   else this.inspect=max(0,this.inspect-dt)
  },
