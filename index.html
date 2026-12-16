@@ -20,7 +20,7 @@ if(!sceneContext){
  for(const name of ['lighting','navigation','renderer','world','infected','rig','model','player','equipment','animation','game','interface']){
   const script=document.createElement('script');
   script.async=false;
-  script.src='src/'+name+'.js?v=6';
+  script.src='src/'+name+'.js?v=7';
   script.onerror=()=>{document.getElementById('err').textContent='Could not load '+name+'.js. Refresh the page to retry.'};
   document.body.appendChild(script);
  }

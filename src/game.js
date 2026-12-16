@@ -19,11 +19,11 @@ function reportSound(i){
 }
 // Feedback runs on wall time, independent of the short world slowdown.
 const Impact={
- age:10,chain:0,multi:0,
- reset(){this.age=10;this.chain=this.multi=0},
- pop(count){
+ age:10,chain:0,
+ reset(){this.age=10;this.chain=0},
+ pop(){
   this.chain=this.age<1.55?this.chain+1:1;
-  this.multi=count;this.age=0;slow=.057;
+  this.age=0;slow=.057;
   sound(0,0,.071,.17,true);sound(91,28,.32,.39);
   sound(1420+min(6,this.chain)*107,540,.125,.14);
   sound(2370,1240,.19,.046);
@@ -61,11 +61,9 @@ function resolveAttack(melee){
  if(target){
  let e=target,w=pose(e).weak;hit=.2;critHit=weak;
  if(weak){
- const before=kills;
  e.ruptured=true;crit++;xp++;damage(e,220);
  burst(w,28,orange);burst(w,13,white);burst(w,18,0x71160f);
- for(let o of foes)if(hypot(o.x-e.x,o.z-e.z)<2.6+tier*.35&&Hotel.clear(e.x,e.z,o.x,o.z))damage(o,52+tier*16);
- Impact.pop(kills-before);
+ Impact.pop();
  }else{damage(e,Loadout.power[slot]+8*tier);burst([x+best*sin(yaw)*cos(pitch),eyeY+best*sin(pitch),z+best*cos(yaw)*cos(pitch)],7,0x9d2411);sound(320,97,.1,.1)}
  if(xp>=[6,17,34,Infinity][tier]){
  tier++;say('ARSENAL   /   MK '+(tier+1));sound(310,1240,.58,.23)

@@ -67,7 +67,6 @@ function hud(gx,gz){
   let bump=12*Math.exp(-u*22);
   let label='HEADSHOT'+(Impact.chain>1?'  ×'+Impact.chain:'');
   txt(label,cx,cy+57+bump,16,hot,'center');
-  if(Impact.multi>1)txt(Impact.multi+' DOWN',cx,cy+76,13,paper,'center');
   h.restore()
  }
  if(debug){

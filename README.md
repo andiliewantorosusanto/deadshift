@@ -2,7 +2,7 @@
 
 [Play in your browser](https://andiliewantorosusanto.github.io/deadshift/)
 
-A single-player survival shooter set at Hotel Orison. Follow the courtyard paths to the first relay, then visit rooms 105 and 111 and return to reception. The ground floor is playable. Upper balconies are scenery. Stand inside each relay ring to charge it, then hold the extraction pad. The head is the only weak point for every enemy. Headshots trigger a rupture that damages nearby enemies and advances the shared arsenal tier. Chain ruptures within 1.55 seconds for a streak. Each firearm keeps its own ammo count when you switch.
+A single-player survival shooter set at Hotel Orison. Follow the courtyard paths to the first relay, then visit rooms 105 and 111 and return to reception. The ground floor is playable. Upper balconies are scenery. Stand inside each relay ring to charge it, then hold the extraction pad. The head is the only weak point for every enemy. Headshots kill only the zombie hit and advance the shared arsenal tier. Chain ruptures within 1.55 seconds for a streak. Each firearm keeps its own ammo count when you switch.
 
 ## Controls
 

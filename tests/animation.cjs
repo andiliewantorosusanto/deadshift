@@ -46,8 +46,20 @@ for(let i=0;i<4;i++){
  for(let f=0;f<32;f++){step(.016);View.render();assert(View.muzzle.every(Number.isFinite))}
  assert.equal(slot,i);assert(ammo<=Loadout.capacity[i]);
 }
-Impact.pop(1);step(.3);Impact.pop(2);assert.equal(Impact.chain,2);
-step(1.6);Impact.pop(1);assert.equal(Impact.chain,1);
+Impact.pop();step(.3);Impact.pop();assert.equal(Impact.chain,2);
+step(1.6);Impact.pop();assert.equal(Impact.chain,1);
+// A fragile neighbor and a second zombie behind the target must both be untouched.
+let critHit=false,crit=0,xp=0,kills=0,orange=1,white=2,random=Math.random;
+function traceInfected(e){return e.x===0?{distance:e.z,head:true}:null}
+function pose(e){return {weak:[e.x,1.58,e.z]}}
+for(tier=0;tier<4;tier++){
+ const target={x:0,z:4,hp:90},near={x:.65,z:4,hp:1},behind={x:0,z:5,hp:185};
+ foes=[behind,near,target];kills=crit=xp=0;slot=0;ammo=5;fx=[];Impact.reset();
+ resolveAttack(false);
+ assert(target.dead);assert.equal(near.hp,1);assert.equal(behind.hp,185);
+ assert(!near.stun&&!behind.stun);assert.equal(kills,1);assert.equal(crit,1);
+ assert.equal(xp,2);assert.equal(Impact.chain,1);
+}
 `,{assert,cos:Math.cos,sin:Math.sin,hypot:Math.hypot,min:Math.min,max:Math.max,
  PI:Math.PI,abs:Math.abs,clamp:(a,b,c)=>Math.min(c,Math.max(a,b))});
-console.log('Inspect interrupt, recoil, reload lock, magazine travel, auto-reload, focus, swaps, ammo and streaks passed.');
+console.log('Inspect interrupt, recoil, reload lock, magazine travel, auto-reload, focus, swaps, ammo, streaks and single-target headshots passed.');
