@@ -32,47 +32,70 @@ const Impact={
 function burst(pos,n,c){
  for(let i=0;i<n&&fx.length<280;i++)fx.push({p:pos.slice(),v:[random()*7-3.5,random()*6-1,random()*7-3.5],life:.15+random()*.35,c})
 }
-function damage(e,d){
+function damage(e,d,source=Loadout.stats(slot)){
  if(e.dead)return;
- e.hp-=d;e.stun=slot===0?.23:.115;
- if(e.hp<=0){e.dead=.001;kills++;Loadout.earn(!!e.ruptured);burst([e.x,1,e.z],9,0x831e0d)}
+ e.hp-=d;e.stun=source.id===0?.23:.115;
+ if(e.hp<=0){e.dead=.001;kills++;Loadout.earn(!!e.ruptured,source);burst([e.x,1,e.z],9,0x831e0d)}
 }
-function loadMag(){if(!Loadout.swap&&slot!==3&&!reload&&ammo<Loadout.capacity[slot]){reload=1.22;sound(350,82,.19,.18)}}
+function loadMag(){
+ if(!Loadout.swap&&slot!==3&&!reload&&ammo<Loadout.capacity[slot]&&Loadout.reserve[slot]){
+  reload=1.22;sound(350,82,.19,.18)
+ }
+}
 function shoot(){
  if(Loadout.swap||reload||(!ammo&&slot!==3))return;
- const melee=slot===3;
  cool=Loadout.period[slot];View.age=0;View.sign*=-1;kick=1;
- if(melee){View.contact=.068;sound(0,0,.152,.055,true);sound(286,47,.16,.089)}
- else{
-  ammo--;reportSound(slot);
-  sound(365,81,.048,.086)
- }
- if(!melee)resolveAttack(false)
+ if(slot===3){View.contact=.068;sound(0,0,.152,.055,true);sound(286,47,.16,.089);return}
+ ammo--;
+ if(slot===4)sound(1340,185,.17,.1);
+ else if(slot===5){sound(460,54,.6,.28);sound(688,172,.49,.09)}
+ else{reportSound(slot);sound(365,81,.048,.086)}
+ const shot=makeShot();
+ if(slot===1&&shot.mod&&Loadout.sequence===3)shot.power*=2;
+ Loadout.shots.push(shot);
+ if(!ammo)loadMag()
 }
-function resolveAttack(melee){
- let best=melee?2.13:80,target,weak;
- const ray=[sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch)];
- const origin=[x,eyeY,z];
- best=Hotel.limit(origin,ray,best);
- for(let e of foes)if(!e.dead){
+// Snapshot the game effect on release. An in-flight shot survives a shop visit.
+function makeShot(){
+ const ray=[sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch)],origin=[x,eyeY,z];
+ return {...Loadout.stats(slot),ray,origin,travel:0,limit:Hotel.limit(origin,ray,slot===3?2.13:48)}
+}
+function advanceShot(shot,dt){
+ const {id,mod,origin,ray,travel,limit}=shot;
+ const melee=id===3,end=melee?limit:min(limit,travel+dt*shot.speed);
+ let target,weak,best=limit;
+ for(const e of foes)if(!e.dead){
+  const dx=e.x-origin[0],dz=e.z-origin[2];
+  if(abs(dx*ray[2]-dz*ray[0])>1.3||hypot(dx,dz)>end+1.3)continue;
   const result=traceInfected(e,origin,ray,melee);
-  if(result&&result.distance<best){best=result.distance;target=e;weak=result.head}
+  if(result&&result.distance>=travel&&result.distance<=end&&result.distance<best){
+   best=result.distance;target=e;weak=result.head
+  }
  }
- if(target){
- let e=target,w=pose(e).weak;hit=.2;critHit=weak;
+ shot.travel=end;
+ if(!target)return end<limit;
+ const e=target;hit=.2;critHit=weak;
  if(weak){
- e.ruptured=true;crit++;damage(e,220);
- burst(w,28,orange);burst(w,13,white);burst(w,18,0x71160f);
- Impact.pop();
- }else{damage(e,Loadout.power[slot]);burst([x+best*sin(yaw)*cos(pitch),eyeY+best*sin(pitch),z+best*cos(yaw)*cos(pitch)],7,0x9d2411);sound(320,97,.1,.1)}
+  const w=pose(e).weak;
+  e.ruptured=true;crit++;damage(e,e.hp,shot);
+  burst(w,28,orange);burst(w,13,white);burst(w,18,0x71160f);
+  Impact.pop()
+ }else{
+  let amount=shot.power;
+  if(id===5&&mod&&e.hp===types[e.t][1])amount*=2;
+  if(id===0&&mod&&e.hp-amount<=types[e.t][1]*.25)amount=e.hp;
+  if(id===4){e.chill=mod?2:.85;e.chillFactor=mod?.25:.65}
+  damage(e,amount,shot);
+  burst(origin.map((v,i)=>v+best*ray[i]),7,id===4?0x62ffe4:0x9d2411);
+  sound(320,97,.1,.1)
  }
- if(!ammo&&!melee)loadMag()
+ return false
 }
 function step(dt){
  Impact.age+=dt;Loadout.recent-=dt;
  if(View.contact>0){
   View.contact=max(0,View.contact-dt);
-  if(!View.contact&&slot===3&&!Loadout.swap)resolveAttack(true)
+  if(!View.contact&&slot===3&&!Loadout.swap)advanceShot(makeShot(),0)
  }
  Loadout.update(dt);
  const freeze=min(slow,dt);
@@ -94,8 +117,12 @@ function step(dt){
   if(before>.922&&reload<=.922)sound(440,102,.094,.21);
   if(before>.316&&reload<=.316){sound(164,68,.16,.28);sound(0,0,.09,.09,true)}
   if(before>.211&&reload<=.211)sound(240,777,.175,.09);
-  if(!reload){ammo=Loadout.capacity[slot];sound(120,530,.14,.15)}}
+  if(!reload){
+   const n=min(Loadout.reserve[slot],Loadout.capacity[slot]-ammo);
+   ammo+=n;Loadout.reserve[slot]-=n;sound(120,530,.14,.15)
+  }}
  Loadout.trigger(dt);
+ if(Loadout.shots.length)Loadout.shots=Loadout.shots.filter(s=>advanceShot(s,worldDt));
  dt=worldDt;
  spawnIn-=dt;
  if(spawnIn<=0){
@@ -116,10 +143,11 @@ function step(dt){
   }
  }
  if(near&&d<1.32&&e.wait<=0&&!e.stun){e.wait=1.22;e.pending=true}
+ if(e.chill>0)e.chill=max(0,e.chill-dt);
  const walking=(!near||d>1.09)&&!e.stun&&!e.pending;
  e.motion=(e.motion??1)+(Number(walking)-(e.motion??1))*(1-Math.exp(-dt*12));
  if(walking){
-  const stride=e.pace*(1-.18*e.limp*sin(e.step));
+  const stride=e.pace*(e.chill>0?e.chillFactor:1)*(1-.18*e.limp*sin(e.step));
   const move=min(near?d-1.06:1,dt*t[2]*stride);
   const [nx,nz]=Hotel.move(e.x,e.z,sin(desired)*move,cos(desired)*move,.24);
   e.step+=2*PI*hypot(nx-e.x,nz-e.z)/(t[3]*(.976+e.variation*.048));
@@ -137,7 +165,7 @@ function step(dt){
  charge+=dt;
  if(charge>=[9,12,14,12][phase]){
  if(phase===3)return finish(true);
- phase++;charge=0;hp=min(100,hp+35);say('RELAY ONLINE   /   +35 HEALTH');sound(245,840,.55,.2)
+ phase++;charge=0;Loadout.points+=8;hp=min(100,hp+35);say('RELAY ONLINE   /   +8 PT   +35 HP');sound(245,840,.55,.2)
  }}
 }
 function resize(){
@@ -161,6 +189,11 @@ function render(preview=false){
  let y=7-((i*1.79+time*8)%7);
  let rx=(i*3.731%15)-7.5+y*.085,rz=(i*8.4823%15)-7.5;
  box(rx,y,rz,.009,.14,.009,0x778991,1.57,.085,.3)
+ }
+ for(const s of Loadout.shots){
+  if(s.travel<.6)continue;
+  const p=s.origin.map((v,i)=>v+s.ray[i]*s.travel);
+  oval(...p,.027,.027,.18,s.id===4?0x62ffe4:0xffbf72,atan2(s.ray[0],s.ray[2]),-Math.asin(s.ray[1]),1.8)
  }
  for(let f of fx){
   const bright=f.c===orange||f.c===white;

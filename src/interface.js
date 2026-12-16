@@ -23,13 +23,14 @@ function hud(gx,gz){
  }
  txt('✚  '+Math.ceil(hp),32,H-49,28,hp<35?hot:paper);bar(32,H-31,166,hp/100,hot);
  txt(Loadout.names[slot]+'   /   '+Loadout.modes[slot],W-32,H-88,15,hot,'right');
- txt(reload?'RELOADING':slot===3?'MELEE':ammo+' / '+Loadout.capacity[slot],W-32,H-47,30,paper,'right');
- const labels=['1 AK-47','2 M4','3 GLOCK 17','4 KNIFE'].map((label,i)=>Loadout.owned[i]?label:label+' ['+Loadout.cost[i]+']');
+ txt(reload?'RELOADING':slot===3?'MELEE':ammo+' / '+Loadout.reserve[slot],W-32,H-47,30,paper,'right');
+ const labels=Loadout.names.map((n,i)=>Loadout.owned[i]?(i+1)+' '+(i===3?'KNIFE':n):'');
  let offset=0;
- for(let i=3;i>=0;i--){
-  txt(labels[i],W-32-offset,H-116,12,i===Loadout.target?paper:Loadout.owned[i]?'#afa99e':'#776960','right');
+ for(let i=labels.length-1;i>=0;i--)if(labels[i]){
+  txt(labels[i],W-32-offset,H-116,12,i===Loadout.target?paper:'#afa99e','right');
   offset+=labels[i].length*7+15
  }
+ if(slot!==3&&!Loadout.reserve[slot]&&!reload)txt(ammo?'NO RESERVE   /   B TO RESTOCK':'EMPTY   /   B FOR AMMO   •   4 KNIFE',W-32,H-141,13,hot,'right');
  bar(W-202,H-31,170,reload?1-reload/1.22:slot===3?1:ammo/Loadout.capacity[slot],hot);
  txt(Loadout.points+' PT    [B] ARMORY',W-32,42,16,hot,'right');
  if(Loadout.recent>0)txt('+'+Loadout.reward+' PT',W-32,69,15,teal,'right');
@@ -77,47 +78,83 @@ function hud(gx,gz){
 }
 // Keep pointer lock while shopping. Only the HUD changes until the player returns.
 const Shop={
- open:false,index:0,message:'',
+ open:false,index:0,message:'',confirm:false,
  toggle(){
   if(!this.open&&Loadout.swap){say('FINISH SWITCHING FIRST');return}
-  this.open=!this.open;
-  this.index=slot;this.message='';
+  this.open=!this.open;this.index=slot;this.confirm=false;this.message='';
   fire=aim=false;keys={};Loadout.release();
   if(this.open)this.draw()
  },
- select(i){
-  this.index=i;
-  if(!Loadout.buy(i)){
-   this.message='NEED '+(Loadout.cost[i]-Loadout.points)+' MORE PT';
-   this.draw();return
+ select(i){this.index=i;this.confirm=false;this.message='';this.draw()},
+ act(key){
+  const L=Loadout,i=this.index,owned=L.owned[i];
+  this.message='';
+  if(key!=='sell')this.confirm=false;
+  if(key==='equip'){
+   if(L.buy(i)){this.toggle();return}
+   this.message=L.count()>=L.limit?'CARRY LIMIT   /   Sell a gun first':'Need '+(L.cost[i]-L.points)+' more PT'
+  }else if(!owned)this.message='Purchase this weapon first';
+  else if(key==='sell'){
+   if(i===3)this.message='The knife stays with you';
+   else if(!this.confirm){
+    this.confirm=true;this.message='X again to sell for '+L.refund(i)+' PT. Ammo and upgrades will be lost.'
+   }else if(L.sell(i)){
+    this.confirm=false;this.message='Sold   /   '+L.names[i]
+   }
+  }else{
+   const price=L.price(i,key);
+   if(!price)this.message='Unavailable or at maximum';
+   else if(!L.purchase(i,key))this.message='Need '+(price-L.points)+' more PT';
+   else{this.message=key==='ammo'?'Reserve stocked':'Upgrade installed';sound(470,870,.16,.09)}
   }
-  this.toggle()
+  this.draw()
  },
  draw(){
-  const k=min(W/690,H/490,1.25);
+  const L=Loadout,i=this.index,g=L.gear[i],w=L.stats(i),owned=L.owned[i],knife=i===3;
+  const k=min(W/930,H/555,1.36);
   h.clearRect(0,0,W,H);h.save();
-  h.fillStyle='rgba(3,6,8,.76)';h.fillRect(0,0,W,H);
-  h.translate(W/2,H/2);h.scale(k,k);h.translate(-317,-221);
-  const amber='#ff9b59',paper='#eeeade',dim='#abb5ad';
-  function text(t,x,y,n,c=paper,right=false){
+  h.fillStyle='rgba(3,6,8,.83)';h.fillRect(0,0,W,H);
+  h.translate(W/2,H/2);h.scale(k,k);h.translate(-450,-258);
+  const amber='#ff9b59',paper='#eeeade',dim='#abb5ad',mint='#a3d3bb';
+  function text(t,x,y,n=14,c=paper,right=false){
    h.font='bold '+n+'px monospace';h.fillStyle=c;h.textAlign=right?'right':'left';h.fillText(t,x,y)
   }
-  h.fillStyle='#101516';h.fillRect(0,0,634,442);
-  h.fillStyle=amber;h.fillRect(0,0,634,3);
-  text('HOTEL ORISON   /   PAUSED',24,28,12,dim);
-  text('ARMORY',24,65,29);text(Loadout.points+' PT',610,65,25,amber,true);
-  text('KILL +1    HEADSHOT +2    /    UNLOCKS LAST THIS RUN',24,90,13,dim);
-  for(let i=0;i<4;i++){
-   const y=109+67*i,owned=Loadout.owned[i],active=i===this.index;
-   h.fillStyle=active?'#39291f':'#1b2223';h.fillRect(20,y,594,62);
-   h.fillStyle=active?amber:'#465050';h.fillRect(20,y,4,62);
-   text(i+1,37,y+37,18,active?amber:dim);
-   text(Loadout.names[i]+'  /  '+Loadout.modes[i],69,y+25,16);
-   text(Loadout.details[i],69,y+46,13,dim);
-   text(owned?(i===slot?'IN HAND':'EQUIP'):'BUY '+Loadout.cost[i]+' PT',598,y+36,15,owned?'#a3d3bb':amber,true)
+  function rect(x,y,width,height,color){h.fillStyle=color;h.fillRect(x,y,width,height)}
+  rect(0,0,900,516,'#101516');rect(0,0,900,3,amber);
+  text('HOTEL ORISON   /   PAUSED',24,29,12,dim);
+  text('ARMORY',24,65,30);text(L.count()+' / 2 GUNS    +    KNIFE',312,61,14,mint);
+  text(L.points+' PT',875,63,26,amber,true);
+  text('KILL +1    HEADSHOT +2    RELAY +8',24,90,13,dim);
+  text('RESALE 60%   /   AMMO EXCLUDED',875,90,13,dim,true);
+  L.names.forEach((name,j)=>{
+   const y=110+j*54,active=i===j;
+   rect(22,y,268,49,active?'#39291f':'#1b2223');rect(22,y,4,49,active?amber:'#465050');
+   text(j+1,36,y+29,16,active?amber:dim);text(name,60,y+21,15);
+   text(L.modes[j],60,y+38,11,dim);
+   text(j===slot?'IN HAND':L.owned[j]?'OWNED':L.cost[j]+' PT',279,y+30,13,L.owned[j]?mint:amber,true)
+  });
+  text(L.names[i],313,134,22);
+  text(owned?knife?'MELEE':L.loaded(i)+' + '+L.reserve[i]+' RESERVE':'BUY '+L.cost[i]+' PT',873,133,16,amber,true);
+  text(L.details[i],313,157,14,dim);
+  function row(y,code,label,key){
+   let cost=L.price(i,key);
+   rect(311,y,565,37,'#1b2223');
+   text(code,324,y+24,15,owned&&cost?amber:dim);text(label,360,y+24);
+   text(cost?cost+' PT':'MAX',860,y+24,14,cost>0&&cost<=L.points?mint:dim,true)
   }
-  text(this.message||'1–4  BUY / EQUIP     SCROLL + CLICK  SELECT',24,414,13,this.message?amber:dim);
-  text('B  RETURN',610,414,13,paper,true);
+  const next=Math.round(L.power[i]*(1+.35*(g.damage+1)));
+  row(175,'D','Damage   '+w.power+(g.damage<2?' → '+next:'')+'   /   '+g.damage+' of 2','damage');
+  if(!knife){
+   row(218,'V','Speed   '+w.speed+(g.velocity?'':' → '+w.speed*1.75)+' units/s','velocity');
+   const pack=min(L.capacity[i],3*L.capacity[i]-L.reserve[i]);
+   row(261,'A','Reserve   +'+pack+'   /   '+L.reserve[i]+' of '+3*L.capacity[i],'ammo')
+  }else text('Always carried   /   No ammo required',324,254,14,mint);
+  row(304,'M',g.mod?'Signature installed':'Signature modifier','mod');
+  text(L.mods[i],315,364,14,g.mod?mint:paper);
+  if(owned&&!knife)text('X   SELL   +'+L.refund(i)+' PT',315,408,15,this.confirm?amber:dim);
+  text(owned?'ENTER   EQUIP':'ENTER   BUY & EQUIP',873,408,15,amber,true);
+  text(this.message||'Upgrades apply only to the selected weapon for this run.',24,458,15,this.message?amber:mint);
+  text('1–6 / SCROLL   SELECT      ENTER / CLICK   BUY OR EQUIP      B   RETURN',24,492,14,dim);
   h.restore()
  }
 };
@@ -135,7 +172,7 @@ $('start').onclick=()=>{
 document.onpointerlockchange=()=>{if(!document.pointerLockElement)pause()};
 onblur=pause;oncontextmenu=e=>e.preventDefault();
 onmousedown=e=>{if(!playing)return;
- if(Shop.open){if(e.button===0)Shop.select(Shop.index);return}
+ if(Shop.open){if(e.button===0)Shop.act('equip');return}
  if(e.button===0)Loadout.tap=.12;
  if(!document.pointerLockElement)ui.requestPointerLock?.()?.catch(()=>{});if(e.button===0)fire=true;if(e.button===2)aim=true};
 onmouseup=e=>{if(!e.button)fire=false;if(e.button===2)aim=false};
@@ -144,13 +181,15 @@ onkeydown=e=>{
  if(!playing||e.repeat)return;
  if(e.code==='KeyB'){Shop.toggle();return}
  if(Shop.open){
-  if(/^Digit[1-4]$/.test(e.code))Shop.select(Number(e.code.slice(-1))-1);
+  if(/^Digit[1-6]$/.test(e.code))Shop.select(Number(e.code.slice(-1))-1);
+  const action={Enter:'equip',KeyD:'damage',KeyV:'velocity',KeyM:'mod',KeyA:'ammo',KeyX:'sell'}[e.code];
+  if(action)Shop.act(action);
   if(e.code==='Escape')Shop.toggle();
   return
  }
  keys[e.code]=true;
  if(e.code==='Space')Loadout.tap=.12;
- if(/^Digit[1-4]$/.test(e.code))Loadout.choose(+e.code.slice(-1)-1);
+ if(/^Digit[1-6]$/.test(e.code))Loadout.choose(+e.code.slice(-1)-1);
  if(!Loadout.swap&&e.code==='KeyV'&&!reload&&!fire&&!keys.Space&&!aim&&!View.inspect)View.inspect=1.96;
  if(e.code==='KeyF'){flashlight=!flashlight;sound(820,140,.048,.08)}
  if(e.code==='KeyR')loadMag();if(e.code==='Escape')pause();
@@ -162,10 +201,10 @@ onkeydown=e=>{
 onwheel=e=>{
  if(!playing||!e.deltaY)return;
  e.preventDefault();
- const dir=e.deltaY>0?1:3;
- if(Shop.open){Shop.index=(Shop.index+dir)%4;Shop.message='';Shop.draw();return}
+ const n=Loadout.names.length,dir=e.deltaY>0?1:n-1;
+ if(Shop.open){Shop.select((Shop.index+dir)%n);return}
  let next=Loadout.target;
- do{next=(next+dir)%4}while(!Loadout.owned[next]);
+ do{next=(next+dir)%n}while(!Loadout.owned[next]);
  Loadout.choose(next)
 };
 onkeyup=e=>keys[e.code]=false;

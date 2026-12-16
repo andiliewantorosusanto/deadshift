@@ -1,23 +1,69 @@
 'use strict';
 const Loadout={
- names:['AK-47','M4','GLOCK 17','BUTTERFLY KNIFE'],
- cost:[4,7,0,0],
- modes:['AUTO','BURST','SEMI','MELEE'],
- details:['Hold to fire continuously. Heavy hits stagger.','One tap sends a three-shot burst.','One shot per tap. Headshots refund the shot.','A close-range kill restores 8 health.'],
+ names:['AK-47','M4','GLOCK 17','BUTTERFLY KNIFE','WISP','GRAVEBELL'],
+ cost:[30,50,15,0,25,40],
+ modes:['AUTO','BURST','SEMI','MELEE','PULSE','HEAVY'],
+ details:['Continuous fire with extended stagger','Three shots per tap','One shot per tap','Kills restore 8 HP','Rapid pulses slow movement by 35%','Heavy single shots with a long recovery'],
+ mods:['Last rites • Finish targets below 25% HP','Crescendo • Third shot deals double damage','Bounty • Headshots pay 1 extra point','Siphon • Kills restore 18 HP instead of 8','Winter • Slow by 75% for 2 seconds','Toll • Double damage to full-health targets'],
+ capacity:[30,30,15,0,24,6],period:[.126,.094,.219,.368,.08,.64],
+ power:[49,36,54,98,26,112],speed:[62,78,48,0,32,40],
+ pack:[5,5,3,0,4,4],limit:2,
  points:0,owned:[],reward:0,recent:0,pending:0,held:false,tap:0,
- earn(head){
-  this.reward=head?2:1;this.points+=this.reward;this.recent=.95;
-  if(slot===2&&head)ammo=min(this.capacity[2],ammo+1);
-  if(slot===3)hp=min(100,hp+8)
+ count(){return this.owned.filter((v,i)=>v&&i!==3).length},
+ loaded(i){return i===slot?ammo:this.rounds[i]},
+ value(i){return this.cost[i]+this.gear[i].spent},
+ refund(i){return this.value(i)*.6},
+ stats(i){
+  const g=this.gear[i];
+  return {id:i,power:Math.round(this.power[i]*(1+g.damage*.35)),speed:this.speed[i]*(1+g.velocity*.75),mod:g.mod}
  },
+ earn(head,source){
+  this.reward=(head?2:1)+(head&&source.id===2&&source.mod?1:0);
+  this.points+=this.reward;this.recent=.95;
+  if(source.id===3)hp=min(100,hp+(source.mod?18:8))
+ },
+ available(i){return Number.isInteger(i)&&i>=0&&i<this.names.length&&!this.swap},
  buy(i){
-  if(!Number.isInteger(i)||i<0||i>3||this.swap)return false;
+  if(!this.available(i))return false;
   if(!this.owned[i]){
-   if(this.points<this.cost[i])return false;
-   this.points-=this.cost[i];this.owned[i]=true;
+   if(this.count()>=this.limit||this.points<this.cost[i])return false;
+   this.points-=this.cost[i];this.owned[i]=true;this.rounds[i]=this.capacity[i];
    sound(380,980,.22,.12)
   }
   this.choose(i);return true
+ },
+ sell(i){
+  if(!this.available(i)||!this.owned[i]||i===3)return false;
+  this.points+=this.refund(i);this.owned[i]=false;
+  this.rounds[i]=this.reserve[i]=0;this.gear[i]=this.blank();
+  if(slot===i){
+   slot=this.target=3;ammo=reload=kick=View.contact=View.inspect=0;
+   this.release();View.age=1
+  }
+  return true
+ },
+ blank(){return {damage:0,velocity:0,mod:false,spent:0}},
+ price(i,key){
+  const g=this.gear[i];
+  if(key==='ammo'&&i!==3&&this.reserve[i]<this.capacity[i]*3)return this.pack[i];
+  if(key==='damage'&&g.damage<2)return 10+g.damage*10;
+  if(key==='velocity'&&i!==3&&!g.velocity)return 10;
+  if(key==='mod'&&!g.mod)return 15;
+  return 0
+ },
+ purchase(i,key){
+  if(!this.available(i)||!this.owned[i])return false;
+  const price=this.price(i,key);
+  if(!price||this.points<price)return false;
+  this.points-=price;
+  if(key==='ammo'){
+   this.reserve[i]=min(this.capacity[i]*3,this.reserve[i]+this.capacity[i]);
+   if(slot===i&&!ammo)loadMag()
+  }else{
+   const g=this.gear[i];g.spent+=price;
+   if(key==='mod')g.mod=true;else g[key]++
+  }
+  return true
  },
  release(){this.tap=this.pending=0;this.held=false},
  trigger(dt){
@@ -26,28 +72,29 @@ const Loadout={
   this.held=down;
   if(this.swap||reload){this.tap=this.pending=0;return}
   if(cool<=0){
-   if(slot===1&&this.tap&&!this.pending)this.pending=min(3,ammo);
-   if(this.pending||this.tap||((slot===0||slot===3)&&down)){
-    if(this.pending)this.pending--;
+   if(slot===1&&this.tap&&!this.pending){this.pending=min(3,ammo);this.sequence=0}
+   if(this.pending||this.tap||((slot===0||slot===3||slot===4)&&down)){
+    if(this.pending){this.pending--;this.sequence++}
     this.tap=0;shoot();
     if(slot===1&&!this.pending)cool=.32
    }
   }
   this.tap=max(0,this.tap-dt)
  },
- capacity:[30,30,15,0],period:[.126,.094,.219,.368],power:[49,36,54,98],
  rounds:[],target:0,swap:0,queued:-1,
  reset(){
-  slot=this.target=2;this.rounds=this.capacity.slice();ammo=this.rounds[slot];
+  slot=this.target=2;this.rounds=this.names.map(()=>0);ammo=this.capacity[2];
+  this.gear=this.names.map(()=>this.blank());this.reserve=this.names.map(()=>0);
+  this.reserve[2]=30;this.shots=[];
   this.swap=this.points=this.reward=this.recent=0;this.duration=.42;this.queued=-1;
-  this.owned=this.cost.map(price=>price===0);this.release()
+  this.owned=this.names.map((_,i)=>i===2||i===3);this.release()
  },
  choose(i){
-  if(!Number.isInteger(i)||i<0||i>3)return;
+  if(!Number.isInteger(i)||i<0||i>=this.names.length)return;
   if(!this.owned[i]){say('B   /   UNLOCK '+this.names[i]+'   '+this.cost[i]+' PT');return}
   if(this.swap){this.queued=i;return}
   if(i===slot)return;
-  this.pending=this.tap=0;this.target=i;this.swap=[.445,.42,.364,.4][i];this.duration=this.swap;
+  this.pending=this.tap=0;this.target=i;this.swap=[.445,.42,.364,.4,.39,.49][i];this.duration=this.swap;
   View.inspect=0;
   sound(0,0,.114,.045,true);
  },
@@ -100,13 +147,13 @@ const View={
   const settle=draw?sin((.268-swap)*24)*.012:0;
   const ads=knife?0:focus*(1-lift)*(1-inspect)*(1-lower),free=1-ads;
   const run=this.sprint*(1-lift)*(1-inspect),breath=sin(time*2.4),step=sin(walk);
-  const dx=([.151,.15,.112,.147][slot]+this.swayX+.0027*cos(time*1.64)+step*this.motion*.009)*free;
-  const dy=-[.158,.158,.124,.073][slot]*free-[.064,.085,.042,0][slot]*ads+free*(.003*breath+this.swayY+.004*this.motion*sin(2*walk));
+  const dx=([.151,.15,.112,.147,.144,.16][slot]+this.swayX+.0027*cos(time*1.64)+step*this.motion*.009)*free;
+  const dy=-[.158,.158,.124,.073,.143,.16][slot]*free-[.064,.085,.042,0,.066,.078][slot]*ads+free*(.003*breath+this.swayY+.004*this.motion*sin(2*walk));
   const lean=sin(time*1.43)*.012+.031*step*this.motion;
   const slash=knife?envelope(0,.101,.128,.353,this.age):0;
   const swing=slash*this.sign;
   const bump=envelope(.725,.75,.751,.844);
-  const push=knife?0:recoil*[1,.68,1.42,0][slot];
+  const push=knife?0:recoil*[1,.68,1.42,0,.43,1.9][slot];
   const gun=frame(root,[
    dx-.073*lift-.024*inspect-.045*run+.057*lower-.244*slash+.005*push*this.sign,
    dy+.117*lift+.059*inspect-.047*run+.007*push-.53*lower+settle+.009*bump+.05*swing,

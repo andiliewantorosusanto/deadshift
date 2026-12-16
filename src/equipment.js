@@ -3,11 +3,32 @@
 function drawEquipment(m,mag,cycle,flash,flip){
  const {frame,part,point,link}=Rig;
  const black=0x18191a,steel=0x464b4e,blue=0x292e33,grey=0x64686b,walnut=0x914721;
- const accent=[0xe3c38b,0x7acfbe,0xe98a45,0xffbf54][slot];
+ const accent=[0xe3c38b,0x7acfbe,0xe98a45,0xffbf54,0x62ffe4,0xff7847][slot];
  const box=(x,y,z,w,h,d,c,t=0,f=m)=>part(0,f,[x,y,z],[w,h,d],c,t);
  const tube=(x,y,z,r,l,c,t=0,f=m)=>part(1,f,[x,y,z],[r,r,l],c,t);
  const pin=(f,x,y,z,r)=>{let p=frame(f,[x,y,z],PI/2);tube(0,0,0,r,.0035,grey,0,p);part(4,p,[0,0,0],[r*.48,r*.48,.004],black)};
  const ak=slot===0,sidearm=slot===2;
+ if(slot>=4){
+  // Original relics. The Wisp spins around a cold core. Gravebell has a caged ember.
+  const cold=slot===4,len=cold?.39:.46,r=cold?.058:.074;
+  const body=cold?0x273a43:0x4c3128;
+  box(0,-.038,.103,.094,.09,.38,body,1);
+  box(0,-.102,-.044,.052,.15,.07,black);
+  box(0,-.103,.073,.067,.16,.09,steel,1,mag);
+  for(let i=0;i<3;i++)box(0,-.082-i*.024,.122,.043,.008,.004,accent,4,mag);
+  tube(0,0,.105,r*1.64,.32,steel,1);
+  tube(0,0,len-.105,r*1.28,.21,accent,4+flash);
+  for(let i=0;i<(cold?3:5);i++){
+   const f=frame(m,[0,0,.078],0,0,i*2*PI/(cold?3:5)+(cold?time*1.5:0));
+   box(0,r,.096-cycle*.028,.039,.025,len-.075,body,1,f);
+   box(0,r+.014,.12,.011,.005,.195,accent,4,f);
+   box(0,r,-.05,.045,.031,.044,cold?grey:0xa87b45,1,f)
+  }
+  for(let z of [.035,len-.062,len])tube(0,0,z,r*2.26,.029,black,1);
+  for(let j of [-1,1])box(.032*j,r+.009,-.057,.011,.026,.022,accent,4);
+  if(flash)tube(0,0,len+.044,.053*flash,.09,accent,6);
+  return point(m,[0,0,len])
+ }
  if(slot===3){
   const pivot=frame(m,[0,-.026,-.035],-.22,flip*PI*2,.19);
   for(let j of [-1,1]){
