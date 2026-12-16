@@ -11,7 +11,7 @@ const Tower={
  goal(){return this.task.slice(1,3)},
  get duration(){return this.task[4]||1},
  get fraction(){return this.kind==='hunt'?min(1,(kills-this.startKills)/this.duration):this.progress/this.duration},
- enter(level){
+ enter(level,fresh=false){
   this.pool=types.map((type,i)=>type.firstFloor<=level?i:-1).filter(i=>i>=0);
   this.level=level;this.index=this.y=this.vy=this.elapsed=this.progress=this.doors=0;
   this.grounded=true;this.jump=false;this.startKills=kills;
@@ -20,8 +20,8 @@ const Tower={
   this.build();Hotel.update(x,z);
   if(this.layout==='lobby'){spawn(0,-1.28,-5.35);spawn(1,-5.45,1);spawn(2,2.6,1.6)}
   else if(!this.rest)for(let i=0;i<min(5,2+Math.floor(level/3));i++)spawn(i%3);
-  if(level>1){fire=aim=false;Loadout.points+=8;hp=min(100,hp+12);sound(245,840,.55,.2)}
-  say('F'+String(level).padStart(2,'0')+'   /   '+this.floor.title+(level>1?'   +8 PT':''))
+  if(level>1&&!fresh){fire=aim=false;Loadout.points+=8;hp=min(100,hp+12);sound(245,840,.55,.2)}
+  say('F'+String(level).padStart(2,'0')+'   /   '+this.floor.title+(level>1&&!fresh?'   +8 PT':''))
  },
  build(){
   Hotel.reset();entries.length=lights.length=0;

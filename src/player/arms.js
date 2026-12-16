@@ -2,7 +2,7 @@
 // First-person character rig. Elbows move with the player, wrists track grip sockets.
 function drawArms(m,cell,grab,cycle){
  const {point,part,link,frame,between,mix}=Rig;
- const leather=0x29282a,olive=0x565341,knuckle=0x414141,strap=0x18191b;
+ const {gloves:leather,coat:olive,trim:knuckle}=Operators.current,strap=0x18191b;
  function sleeve(elbow,wrist){
   let f=between(elbow,wrist),p=mix(elbow,wrist,.84);
   link(3,elbow,p,.215,.19,olive,1);
@@ -52,7 +52,7 @@ function drawLegs(){
   function leg(y,zOffset,w,t,d,c,bend){
    part(1,x+dx+sin(a)*zOffset,y,z+dz+cos(a)*zOffset,w,t,d,c,a,bend,-7)
   }
-  leg(.77,-.075+stride*.065,.218,.58,.243,0x282c30,stride*.36);
+  leg(.77,-.075+stride*.065,.218,.58,.243,Operators.current.pants,stride*.36);
   leg(.525,.026+stride*.13,.194,.193,.17,0x181a1e,.14);
   leg(.307,.004+stride*.16,.163,.48,.18,0x222628,stride*.24);
   leg(.119+.056*max(0,side*cos(walk*.5))*View.motion,.088+stride*.23,.185,.183,.352,0x131418,0)

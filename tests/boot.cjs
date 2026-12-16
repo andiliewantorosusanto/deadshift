@@ -20,7 +20,7 @@ const gl = new Proxy({
 const canvas = new Proxy({createRadialGradient:()=>({addColorStop:noop})},{get:(o,k)=>o[k]??noop});
 const elements = {};
 function node(){
-  return {getContext:type=>type==='webgl2'?gl:canvas, style:{}, classList:{add:noop}};
+  return {getContext:type=>type==='webgl2'?gl:canvas, style:{}, appendChild:noop,setAttribute:noop,classList:{add:noop,toggle:noop}};
 }
 const document = {
   createElement:node,
@@ -34,7 +34,12 @@ const document = {
 };
 document.getElementById('title').textContent='DEADSHIFT';
 const ctx=vm.createContext({
-  document,window:{},console,assert,TextDecoder,innerWidth:1280,innerHeight:720,devicePixelRatio:1,
+  document,window:{confirm:()=>true},performance,localStorage:{getItem(){return this.value},setItem(k,v){this.value=v}},
+  AudioContext:class {
+    createGain(){return {gain:{},connect:noop}}
+    createBuffer(){return {getChannelData:()=>[]}}
+    resume(){}
+  },console,assert,TextDecoder,innerWidth:1280,innerHeight:720,devicePixelRatio:1,
   addEventListener:noop,requestAnimationFrame:noop,
   Image:class {decode(){assert(fs.existsSync(path.join(root,this.src)))}},
   fetch:async url=>({ok:true,arrayBuffer:async()=>Uint8Array.from(fs.readFileSync(path.join(root,url.split('?')[0]))).buffer})
@@ -52,7 +57,28 @@ setImmediate(()=>{
   assert.equal(elements.start.disabled,false,elements.err?.textContent);
   assert(draws>0);
   vm.runInContext(`
-    reset();playing=true;render();
+    assert.equal(Menu.screen,'home');
+    const initialYaw=yaw;
+    tick(120);assert(yaw>initialYaw);
+    for(let i=0;i<3;i++){
+      $('next').onclick();tick(180+i*50);assert.equal(Operators.index,(i+1)%3)
+    }
+    onkeydown({code:'ArrowLeft'});assert.equal(Operators.index,2);
+    $('settings').onclick();
+    $('motion').checked=false;$('motion').oninput();
+    $('volume').value=42;$('volume').oninput();
+    assert.equal(JSON.parse(localStorage.value).operator,2);
+    onkeydown({code:'Escape'});tick(410);const frozen=yaw;tick(820);assert.equal(yaw,frozen);
+    $('start').onclick();assert.equal(Menu.screen,'maps');assert(!playing);
+    Menu.buttons[1].onclick();tick(900);assert.equal(Tower.level,6);assert(!foes.length);
+    $('deploy').onclick();assert(playing);assert.equal(Tower.level,6);assert.equal(Loadout.points,0);
+    assert.equal(masterGain.gain.value,.42);hp=63;time=12;
+    pause();$('settings').onclick();$('defaults').onclick();tick(1100);$('back').onclick();
+    assert(paused);$('start').onclick();assert.equal(hp,63);assert.equal(time,12);
+    finish(false);$('start').onclick();assert.equal(Tower.level,6);assert.equal(hp,100);
+    pause();$('leave').onclick();assert.equal(Menu.screen,'home');
+    $('start').onclick();Menu.buttons[2].onclick();$('deploy').onclick();assert.equal(Tower.level,12);
+    ac=null;reset();playing=true;render();
     onkeydown({code:'KeyF'});assert(!flashlight);onkeydown({code:'KeyF'});
     for(let i=1;i<floors.length;i++){
       Tower.enter(i);render();

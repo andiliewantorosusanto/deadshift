@@ -1,8 +1,9 @@
 'use strict';
+let masterGain;
 function sound(f,end,d,v,rough=false){
  if(!ac)return;let a=rough?ac.createBufferSource():ac.createOscillator(),g=ac.createGain();
  if(rough)a.buffer=noise;else{a.type='triangle';a.frequency.value=f;a.frequency.exponentialRampToValueAtTime(end,ac.currentTime+d)}
- g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);a.connect(g);g.connect(ac.destination);a.start();a.stop(ac.currentTime+d)
+ g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);a.connect(g);g.connect(masterGain);a.start();a.stop(ac.currentTime+d)
 }
 // A transient, a short low thump and two quiet room reflections.
 function reportSound(i){
@@ -14,7 +15,7 @@ function reportSound(i){
   filter.frequency.exponentialRampToValueAtTime(hz*.24,start+len);
   gain.gain.setValueAtTime(level,start);
   gain.gain.exponentialRampToValueAtTime(.0001,start+len);
-  src.connect(filter);filter.connect(gain);gain.connect(ac.destination);
+  src.connect(filter);filter.connect(gain);gain.connect(masterGain);
   src.start(start,random()*.4);src.stop(start+len)
  }
  layer(now,.07,[7100,9600,11200][i],.31,'highpass');

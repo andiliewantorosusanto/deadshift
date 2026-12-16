@@ -13,13 +13,10 @@ function tick(now){
  frames++;if(now-stamp>650){fps=max(1,Math.round(frames*1000/(now-stamp)));frames=0;stamp=now}
  step(dt);if(playing)render()
  }
+ if(!playing)Menu.preview(now);
  requestAnimationFrame(tick)
 }
 $('start').disabled=true;
 Promise.all([InfectedModel.ready,...[environment,character,uniforms].map(im=>im.decode())]).then(()=>{
- reset();foes=[];x=1.04;z=-7.34;yaw=-.45;pitch=.226;
- const preview=()=>{if(!playing&&$('title').textContent==='DEADSHIFT')render(true)};
- preview();addEventListener('resize',preview);
- $('menu').classList.add('loaded');
- $('start').disabled=false;$('start').textContent='Deploy   →'}).catch(()=>{$('err').textContent='Could not load the model or textures. Open the hosted game or use a local HTTP server.'});
+ Menu.init()}).catch(()=>{$('err').textContent='Could not load the model or textures. Open the hosted game or use a local HTTP server.'});
 requestAnimationFrame(tick)

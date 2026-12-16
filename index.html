@@ -3,13 +3,45 @@
 <head>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta charset="utf-8"><title>Deadshift • Hotel Orison</title>
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=12">
 <link rel=icon href=assets/icon.svg>
 </head>
 <body>
 <canvas id="scene"></canvas><canvas id="ui"></canvas>
-<section id="menu"><b>Containment &nbsp; / &nbsp; Hotel Orison</b><h1 id="title">DEADSHIFT</h1><p id="brief">Climb twelve floors of Hotel Orison. Cross the courtyard, take the lift and reach the rooftop rescue. Your gear travels with you.</p><button id="start" disabled>Loading assets…</button>
-<small>WASD Move · Shift Sprint · Space Jump · F Flashlight · Mouse Aim · LMB Fire<br>B Shop · 1–6 Weapons · V Inspect · R Reload · RMB Focus · Esc Pause · F3 Diagnostics</small></section><div id="err"></div>
+<section id="menu">
+ <header><span class="mark" aria-hidden="true"></span> Hotel Orison <span id="location"></span></header>
+ <main>
+  <div id="primary">
+   <h1 id="title">DEADSHIFT</h1>
+   <p id="brief">Climb twelve floors. Reach the rescue helicopter.</p>
+   <button id="start" class="action" disabled>Loading assets…</button>
+   <button id="settings" hidden>Settings</button>
+   <button id="leave" hidden>Main menu</button>
+  </div>
+  <div id="maps" hidden>
+   <h2>Choose map</h2>
+   <p>Hotel Orison &nbsp; / &nbsp; Select your starting floor</p>
+   <div id="routes"></div>
+   <p id="objective" aria-live="polite"></p>
+   <button id="deploy" class="action">Deploy</button>
+  </div>
+  <div id="options" hidden>
+   <h2>Settings</h2>
+   <label>Volume <output id="volumeValue"></output><input type="range" id="volume" min="0" max="100"></label>
+   <label>Mouse sensitivity <output id="sensitivityValue"></output><input type="range" id="sensitivity" min="25" max="250" step="5"></label>
+   <label>Render scale <select id="quality"><option value="0.75">75%</option><option value="1">100%</option><option value="1.25">125%</option></select></label>
+   <label>Menu motion <input type="checkbox" id="motion"></label>
+   <button id="defaults">Restore defaults</button>
+  </div>
+  <button id="back" hidden>← Back</button>
+ </main>
+ <aside id="selector" hidden>
+  <button id="prev" aria-label="Previous survivor">‹</button>
+  <div aria-live="polite"><small id="number"></small><strong id="survivor"></strong></div>
+  <button id="next" aria-label="Next survivor">›</button>
+ </aside>
+ <footer>WASD Move　 Shift Sprint　 Space Jump　 F Light　 B Shop　 Esc Pause</footer>
+</section><div id="err"></div>
 <script>
 const startButton=document.getElementById('start');
 const sceneContext=document.getElementById('scene').getContext('webgl2',{antialias:true,alpha:false});
@@ -39,6 +71,7 @@ if(!sceneContext){
   'enemies/model',
   'weapons/loadout',
   'weapons/models',
+  'player/operators',
   'player/arms',
   'player/view',
   'systems/tower',
@@ -47,13 +80,14 @@ if(!sceneContext){
   'render/frame',
   'ui/hud',
   'ui/shop',
+  'ui/menu',
   'ui/input',
   'main',
  ];
  for(const name of scripts){
   const script=document.createElement('script');
   script.async=false;
-  script.src='src/'+name+'.js?v=11';
+  script.src='src/'+name+'.js?v=12';
   script.onerror=()=>{document.getElementById('err').textContent='Could not load '+name+'.js. Refresh the page to retry.'};
   document.body.appendChild(script);
  }

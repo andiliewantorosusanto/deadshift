@@ -119,9 +119,9 @@ Object.assign(Rig, (()=>{
   part(kind,between(a,b),[0,0,0],[w,t,hypot(...sub(b,a))],col,mat)
  }
  const uniform=name=>gl.getUniformLocation(program,name);
- function draw(tip,flash){
+ function draw(tip,flash,exposure=(flashlight?.66:.31)+storm*.21){
   gl.useProgram(program);gl.uniform2f(uniform('lens'),1.64*H/W,1.64);
-  gl.uniform1f(uniform('exposure'),(flashlight?.66:.31)+storm*.21);
+  gl.uniform1f(uniform('exposure'),exposure);
   gl.uniform3fv(uniform('origin'),tip);gl.uniform1f(uniform('flash'),flash);
   gl.uniform1i(uniform('atlas'),0);
   for(let g of groups)if(g.cursor){

@@ -2,7 +2,7 @@
 
 [Play in your browser](https://andiliewantorosusanto.github.io/deadshift/)
 
-Start at Hotel Orison reception and climb twelve floors to the rooftop. Reach the marked lift at the end of each combat floor. Gear and health carry over. Each ascent adds 8 points and restores up to 12 HP.
+Choose **Start → Reception → Deploy** for the full run. Start at Hotel Orison reception and climb twelve floors to the rooftop. Reach the marked lift at the end of each combat floor. Gear and health carry over. Each ascent adds 8 points and restores up to 12 HP.
 
 | Floor | Objective |
 | --- | --- |
@@ -50,7 +50,13 @@ New purchases arrive loaded with zero reserve. The HUD shows loaded / reserve. R
 
 ## Controls
 
-Use a desktop browser with WebGL 2 and hardware acceleration. Select **Deploy** and allow mouse capture.
+Use a desktop browser with WebGL 2 and hardware acceleration. Allow mouse capture after deployment.
+
+Choose Vale, Ash or Rook with the arrows under the 3D portrait or the keyboard’s left and right arrows. Your choice changes your first-person clothing. All survivors have the same abilities. The title camera circles a random location. Choose **Start** to preview each entry point and **Deploy** to begin.
+
+Reception starts on floor 1. Ballroom starts on floor 6 and Rooftop goes straight to extraction on floor 12. Each route starts with fresh gear and zero points. Retry starts at your selected entry point.
+
+**Settings** controls volume, mouse sensitivity, render scale and menu motion. Settings and survivor selection are saved in this browser when local storage is available. Escape backs out of settings or map selection. From pause, Resume preserves your run and Main menu ends it after confirmation.
 
 | Action | Control |
 | --- | --- |
