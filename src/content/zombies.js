@@ -66,4 +66,12 @@ const types = [
     lean: 0.234,
     firstFloor: 6
   },
+  {
+    id:'skitter', name:'SKITTER', hp:25, pace:3.95, height:.71,
+    skin:2, uniform:1, build:.79, damage:5, lean:.23, firstFloor:5
+  },
+  {
+    id:'bellman', name:'BELLMAN', hp:330, pace:.67, height:1.18,
+    skin:3, uniform:2, build:1.37, damage:24, lean:.145, firstFloor:8
+  }
 ];

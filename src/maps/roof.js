@@ -2,7 +2,7 @@
 function roof(){
  box(0,-.19,0,32,.38,32,iron,0,0,-1);
  for(let j of [-1,1]){
-  solid(j*15.9,0,.26,.86,32,iron);solid(0,j*15.9,32,.86,.26,iron);
+  solid(j*15.9,0,.26,.86,32,iron);if(j===1)solid(0,15.9,32,1.4,.26,iron);else endWall(-1,1.4);
   for(let v=-14;v<=14;v+=4){
    box(j*15.85,1,v,.094,.3,.094,orange,0,0,2);
    box(v,1,j*15.85,.094,.3,.094,orange,0,0,2)

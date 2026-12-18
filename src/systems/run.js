@@ -6,5 +6,5 @@ function reset(startFloor=1){
  View.reset();flashlight=true;
  x=0;z=-13.45;yaw=pitch=time=kills=crit=cool=reload=hit=hurt=kick=walk=focus=slow=0;
  hp=100;Impact.reset();spawnIn=2;foes=[];fx=[];eyeY=1.58;
- Tower.enter(startFloor,true)
+ Tower.enter(startFloor)
 }

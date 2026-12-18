@@ -29,8 +29,6 @@ aside button{font:32px Arial;width:54px;text-align:center;background:transparent
 small{font-size:10px;color:var(--signal)}
 strong{display:block;font-size:28px;transform:none;letter-spacing:.025em}
 footer{font-size:11px;letter-spacing:.045em;color:#9da9aa}
-#routes span{float:right;font-size:10px;color:#adb4af}
-#objective{min-height:3em;margin:16px 0}
 label{display:block;background:#11191de6;padding:15px;margin:6px 0;line-height:24px;font-size:12px}
 input,select,output{float:right;accent-color:var(--signal);color:var(--signal);cursor:pointer}
 input[type=range]{display:block;float:none;width:100%;margin:10px 0 0}
@@ -51,7 +49,7 @@ input[type=checkbox]{width:18px;height:18px}
 }
 @media(max-height:600px){
  button{padding:10px 12px}
- p,#objective{margin:8px 0}
+ p{margin:8px 0}
  h1{font-size:12vh}
  h2{font-size:32px;margin-bottom:8px}
  main{padding:8px 0}

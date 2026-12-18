@@ -17,9 +17,9 @@ For a new floor with a new objective, use both the map and mechanic guides. Read
 
 - Run commands from the repository root. Run `node tools/check.cjs` before and after a change. Include a regression test for any new rule or fixed defect.
 - Keep static hosting and relative URLs. Register every new runtime script once in `index.html`, before its first consumer. Update the script version when publishing changed JavaScript.
-- Edit one content record per item. Preserve existing IDs and slot order. Keep mutable run state out of the catalogs.
+- Edit one content record per item. Preserve existing IDs and catalog order. Keep mutable run state out of the catalogs.
 - Keep gameplay independent of draw frequency. Update movement, timers and rewards in simulation. Drawing should read that state. Check pause, restart, shop and floor transitions.
 - Use original or authorized assets. Keep the source for generated assets. Regenerate the infected mesh with `node tools/sculpt.cjs` only when changing its source.
-- Keep normal infected head-only critical hits, single-target damage, finite ammo, per-item purchases, the two-gun limit plus knife and 60% resale unless explicitly changing those rules.
+- Keep normal infected head-only critical hits, single-target damage, weapon-specific head multipliers, damage points, unlimited reserve, safe-zone purchases, primary/secondary/knife slots and 60% resale unless explicitly changing those rules.
 - Keep the public tree free of temporary screenshots, credentials, editor files and local test fixtures. Document player-facing changes in README.md.
 - Describe which tests ran and whether a human-visible WebGL session was checked. The headless smoke test cannot evaluate appearance or FPS.

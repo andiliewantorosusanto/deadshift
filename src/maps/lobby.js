@@ -14,7 +14,7 @@ for(let wing=0;wing<4;wing++){
   block(u,1.63,v,w,3.26,d,stone,-2,true);
   for(const [y,h] of [[.1,.2],[1.04,.085],[3.1,.16]])block(u,y,v,w+.056,h,d+.056,wood)
  }
- wall(0,16.14,32.5,.28);
+ if(wing===0){for(const j of [-1,1])wall(j*8.875,16.14,14.75,.28)}else wall(0,16.14,32.5,.28);
  block(13.34,1.62,13.34,5.32,3.24,5.32,black,0,true);
  for(let side of [-1,1]){
   wall(side*10.52,13.5,.22,5);
@@ -46,7 +46,7 @@ for(let wing=0;wing<4;wing++){
    block(u,1.4,15.81,3.7,2.8,.28,wood);
    for(let i=-1;i<=1;i++)block(i*1.14,1.42,15.64,1.02,2.42,.08,black);
    block(u,2.84,15.6,1.4,.34,.08,white,-33);
-  }else{
+  }else if(wing!==0||u!==0){
    block(u,1.77,15.8,2.62,1.52,.12,wood);
    block(u,1.77,15.71,2.45,1.37,.08,0x566776,.19);
    for(let i of [-1,0,1])block(u+i*.65,1.77,15.65,.045,1.4,.05,black);
@@ -142,12 +142,4 @@ for(let i=0;i<220;i++){
 }
 }
 
-function reception(){
-   lobby();
-   box(0,1.46,15.43,3.08,2.92,.13,black);
-   for(let j of [-1,1]){
-    box(j*.73,1.39,15.34,1.44,2.75,.075,iron);
-    box(j*1.49,1.44,15.28,.04,2.8,.06,mint,0,0,.83)
-   }
-   box(0,2.96,15.31,1.36,.26,.08,white,0,0,-33)
-}
+function reception(){lobby()}

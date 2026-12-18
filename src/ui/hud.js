@@ -22,31 +22,32 @@ function hud(gx,gz){
  txt(T.task[3].toUpperCase()+count,32,69,19);
  const total=T.floor.tasks.length;
  bar(32,83,246,(T.index+T.fraction)/total,teal);
- const hint=T.rest?'B SHOP   /   E LEAVE EARLY':kind==='jump'?'SPACE   /   LAND ON THE STRIPES':
+ const hint=T.safe&&!T.shelter?'SAFE LANDING   /   B ARMORY':T.rest?'B SHOP   /   E LEAVE EARLY':kind==='jump'?'SPACE   /   JUMP & LAND':
+  kind==='stairs'?(T.safe?'B ARMORY   /   WALK FORWARD':'FOLLOW THE GREEN EXIT'):
   kind==='hunt'?'ELIMINATE THE INFECTED':kind==='survive'?'STAY ALIVE   /   KEEP MOVING':
   hold&&dist<1.55?'HOLD POSITION':T.carry?'CARRYING   /   REACH THE RING':kind==='board'?'ENTER THE LANDING ZONE':'REACH THE RING';
  txt(hint,32,110,13,T.carry?hot:teal);
- if(dist>=1.55&&!timed&&kind!=='hunt'){
+ if(dist>=1.55&&!timed&&kind!=='hunt'&&kind!=='jump'&&z<15.5){
  let behind=cos(angle)<=0,u=behind?(sin(angle)>0?W-52:52):clamp(cx+F*Math.tan(angle),52,W-52);
  txt((u<=52?'◀ ':u>=W-52?'▶ ':'◆ ')+Math.ceil(dist)+'m',u,H*.32,16,teal,'center')
  }
  txt('✚  '+Math.ceil(hp),32,H-49,28,hp<35?hot:paper);bar(32,H-31,166,hp/100,hot);
  txt(weapons[slot].name+'   /   '+weapons[slot].mode,W-32,H-88,15,hot,'right');
- txt(reload?'RELOADING':slot===3?'MELEE':ammo+' / '+Loadout.reserve[slot],W-32,H-47,30,paper,'right');
- const labels=weapons.map(({name:n},i)=>Loadout.owned[i]?(i+1)+' '+(i===3?'KNIFE':n):'');
+ txt(reload?'RELOADING':slot===3?'MELEE':ammo+' / ∞',W-32,H-47,30,paper,'right');
+ const slots=[1,2,3].map(n=>Loadout.position(n));
+ const labels=slots.map((id,i)=>(i+1)+' '+(id<0?'—':id===3?'KNIFE':weapons[id].name));
  let offset=0;
  for(let i=labels.length-1;i>=0;i--)if(labels[i]){
-  txt(labels[i],W-32-offset,H-116,12,i===Loadout.target?paper:'#afa99e','right');
+  txt(labels[i],W-32-offset,H-116,12,slots[i]===Loadout.target?paper:'#afa99e','right');
   offset+=labels[i].length*7+15
  }
- if(slot!==3&&!Loadout.reserve[slot]&&!reload)txt(ammo?'NO RESERVE   /   B TO RESTOCK':'EMPTY   /   B FOR AMMO   •   4 KNIFE',W-32,H-141,13,hot,'right');
  bar(W-202,H-31,170,reload?1-reload/1.22:slot===3?1:ammo/weapons[slot].capacity,hot);
- txt(Loadout.points+' PT    [B] ARMORY',W-32,42,16,hot,'right');
- if(Loadout.recent>0)txt('+'+Loadout.reward+' PT',W-32,69,15,teal,'right');
+ txt(Loadout.points+' PT    '+(T.safe?'[B] ARMORY':''),W-32,42,16,hot,'right');
+ if(Loadout.recent>0)txt(Loadout.lastDamage+' DMG   '+(Loadout.reward?'+'+Loadout.reward+' PT':Loadout.credit+'/50 PT PROGRESS'),W-32,69,15,teal,'right');
  txt('F   /   LIGHT '+(flashlight?'ON':'OFF'),32,H-91,12,flashlight?teal:hot);
  if(debug)txt(kills+' DOWN   /   '+crit+' HEADSHOTS',W-32,93,14,paper,'right');
  if(tipTime>0)txt(tip,cx,H*.22,16,teal,'center');
- for(let e of foes)if(!e.dead){
+ for(let e of foes)if(!e.dead&&!(e.delay>0)){
  let [u,v,w]=pose(e).weak;u-=x;w-=z;v-=eyeY;let d=u*sin(yaw)+w*cos(yaw),l=u*cos(yaw)-w*sin(yaw),q=d*cos(pitch)+v*sin(pitch);
  if(q>0.2){
  let px=cx+l*F/q,py=cy-(v*cos(pitch)-d*sin(pitch))*F/q,r=min(100,F*.31/q);
@@ -80,13 +81,8 @@ function hud(gx,gz){
   txt(label,cx,cy+57+bump,16,hot,'center');
   h.restore()
  }
- if(T.level>1&&T.elapsed<.55){
-  const side=W*.5*(1-smooth(.03,.55,T.elapsed));
-  h.fillStyle='#101617';h.fillRect(0,0,side,H);h.fillRect(W-side,0,side,H);
-  h.fillStyle='#b19666';h.fillRect(side,0,2,H);h.fillRect(W-side-2,0,2,H)
- }
  if(debug){
  h.fillStyle='#061011df';h.fillRect(20,130,251,127);
- [fps+' FPS   '+(1000/fps).toFixed(1)+' ms   '+gl.drawingBufferWidth+'x'+gl.drawingBufferHeight,foes.length+' AI   '+instances+' instances',fx.length+' / 280 particles','X '+x.toFixed(1)+'   Z '+z.toFixed(1)+'   PT '+Loadout.points,'F4 resolution   F6 +5 foes'].forEach((s,i)=>txt(s,32,152+i*22,13,teal))
+ [fps+' FPS   '+(1000/fps).toFixed(1)+' ms   '+gl.drawingBufferWidth+'x'+gl.drawingBufferHeight,foes.length+' AI   '+instances+' instances',fx.length+' / 280 particles','X '+x.toFixed(1)+'   Z '+z.toFixed(1)+'   PT '+Loadout.points,'F4 resolution   F6 wave'].forEach((s,i)=>txt(s,32,152+i*22,13,teal))
  }
 }

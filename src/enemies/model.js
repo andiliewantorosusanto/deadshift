@@ -112,6 +112,7 @@ const InfectedModel=(()=>{
   gl.uniform1f(uniform('flash'),slot===3?0:max(0,kick*3-2));
   gl.uniform1i(uniform('atlas'),0);gl.uniform1i(uniform('dermis'),1);gl.uniform1i(uniform('cloth'),3);
   for(const e of foes){
+   if(e.delay>0)continue;
    const u=e.x-x,v=e.z-z,d=u*sin(yaw)+v*cos(yaw);
    if(d< -2||abs(u*cos(yaw)-v*sin(yaw))>2+(max(d,0)+2)*W/(2*F))continue;
    const {bones,build}=pose(e);

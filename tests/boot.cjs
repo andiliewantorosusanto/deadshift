@@ -69,15 +69,13 @@ setImmediate(()=>{
     $('volume').value=42;$('volume').oninput();
     assert.equal(JSON.parse(localStorage.value).operator,2);
     onkeydown({code:'Escape'});tick(410);const frozen=yaw;tick(820);assert.equal(yaw,frozen);
-    $('start').onclick();assert.equal(Menu.screen,'maps');assert(!playing);
-    Menu.buttons[1].onclick();tick(900);assert.equal(Tower.level,6);assert(!foes.length);
-    $('deploy').onclick();assert(playing);assert.equal(Tower.level,6);assert.equal(Loadout.points,0);
+    $('start').onclick();assert(playing);assert.equal(Tower.level,1);assert.equal(Loadout.points,0);
+    onkeydown({code:'KeyB'});assert(!Shop.open);
     assert.equal(masterGain.gain.value,.42);hp=63;time=12;
     pause();$('settings').onclick();$('defaults').onclick();tick(1100);$('back').onclick();
     assert(paused);$('start').onclick();assert.equal(hp,63);assert.equal(time,12);
-    finish(false);$('start').onclick();assert.equal(Tower.level,6);assert.equal(hp,100);
+    finish(false);$('start').onclick();assert.equal(Tower.level,1);assert.equal(hp,100);
     pause();$('leave').onclick();assert.equal(Menu.screen,'home');
-    $('start').onclick();Menu.buttons[2].onclick();$('deploy').onclick();assert.equal(Tower.level,12);
     ac=null;reset();playing=true;render();
     onkeydown({code:'KeyF'});assert(!flashlight);onkeydown({code:'KeyF'});
     for(let i=1;i<floors.length;i++){
@@ -88,14 +86,18 @@ setImmediate(()=>{
       if(Tower.rest){
         onkeydown({code:'KeyB'});assert(Shop.open);tick(i*40000+1000);
         for(let t=1050;Shop.open&&t<38000;t+=50)tick(i*40000+t);
-        assert(!Shop.open&&Tower.level===i+1);
+        assert(!Shop.open&&Tower.level===i&&Tower.kind==="stairs");
       }
     }
     Tower.index=Tower.floor.tasks.length-2;Tower.progress=Tower.duration-1;render();
     Tower.index++;render();[x,z]=Tower.goal();step(.04);assert(!playing);
-    reset();playing=true;Loadout.points=1000;
+    reset();Tower.enter(4);playing=true;Loadout.points=1000;
+    onkeydown({code:'Digit3'});step(.6);assert.equal(slot,3);
+    onkeydown({code:'Digit2'});step(.6);assert.equal(slot,2);
+    onkeydown({code:'Digit4'});step(.6);assert.equal(slot,2);
+    onkeydown({code:'KeyB'});Shop.draw();assert(Shop.open);Shop.toggle();
     for(let i=0;i<weapons.length;i++){
-      if(!Loadout.owned[i]&&Loadout.count()===Loadout.limit)Loadout.sell(Loadout.owned.findIndex((v,k)=>v&&k!==3));
+      if(!Loadout.owned[i])Loadout.sell(Loadout.position(weapons[i].slot));
       assert(Loadout.buy(i));step(.6);render();assert.equal(slot,i);
     }
   `,ctx);

@@ -11,7 +11,7 @@ function render(preview=false){
  let [gx,gz]=Tower.goal();F=H*(.873+.39*focus+.019*Math.exp(-Impact.age*19)*sin(Impact.age*53));instances=0;
  weatherTick();bindLights(prog);
  gl.clearColor(.048+storm*.18,.072+storm*.21,.089+storm*.24,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
- gl.uniform3f(U('eye'),x,eyeY,z);gl.uniform3f(U('goal'),gx,.6,gz);gl.uniform4f(U('view'),sin(yaw),cos(yaw),sin(pitch),cos(pitch));gl.uniform2f(U('lens'),2*F/W,2*F/H);gl.uniform1f(U('shot'),slot===3?0:max(0,kick*3-2));
+ gl.uniform3f(U('eye'),x,eyeY,z);gl.uniform3f(U('goal'),gx,Tower.kind==='jump'?-100:.6,gz);gl.uniform4f(U('view'),sin(yaw),cos(yaw),sin(pitch),cos(pitch));gl.uniform2f(U('lens'),2*F/W,2*F/H);gl.uniform1f(U('shot'),slot===3?0:max(0,kick*3-2));
  for(let i=0;i<foes.length;i++){coords[2*i]=foes[i].x;coords[2*i+1]=foes[i].z}
  gl.uniform2fv(U('bodies[0]'),coords);gl.uniform1i(U('count'),foes.length);
  for(let b of batches){b.a.set(b.world);b.i=b.world.length}

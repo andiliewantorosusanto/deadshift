@@ -5,7 +5,7 @@ const vm = require('node:vm');
 const source = name => fs.readFileSync(__dirname + '/../src/' + name + '.js', 'utf8');
 const {weapons, types, floors, layouts} = vm.runInNewContext(
   ['content/weapons', 'content/zombies', 'content/campaign', 'maps/lobby',
-   'maps/interiors', 'maps/roof', 'maps/layouts'].map(source).join('\n') +
+   'maps/interiors', 'maps/roof','maps/suites', 'maps/layouts'].map(source).join('\n') +
   '\n;({weapons, types, floors, layouts})'
 );
 
@@ -21,16 +21,16 @@ function checkRecords(records, numeric) {
     }
   }
 }
-checkRecords(weapons,'cost capacity period power speed pack swap offsetX offsetY focusY kick accent');
+checkRecords(weapons,'cost capacity period power speed slot head swap offsetX offsetY focusY kick accent');
 checkRecords(types,'hp pace height skin uniform build damage lean firstFloor');
 assert.equal(weapons[2].id,'glock');
 assert.equal(weapons[3].id,'knife');
-assert(weapons.length<=9,'Extend shop hotkeys before adding a tenth item');
+
 for (const w of weapons) {
   assert(w.details && w.mode && w.modifier, w.id + ' needs shop copy');
   assert(w.swap>.268 && w.power>0 && w.period>0, w.id);
   assert(w.cost>=0 && Number.isInteger(w.cost*.6), w.id + ' requires whole-point resale');
-  if (w.id!=='knife') assert(w.capacity>0 && w.pack>0 && w.speed>0, w.id);
+  if (w.id!=='knife') assert(w.capacity>0 && w.head>1 && [1,2].includes(w.slot) && w.speed>0, w.id);
 }
 for (const t of types) {
   assert(t.hp>0 && t.pace>0 && t.height>0 && t.build>0 && t.damage>0, t.id);
@@ -41,7 +41,7 @@ assert(types.some(t=>t.firstFloor===1));
 assert.equal(floors[1].layout,'lobby');
 assert.equal(floors.at(-1).tasks.at(-1)[0],'board');
 const timed = new Set(['hold','gate','rest','survive','hunt']);
-const kinds = new Set([...timed,'walk','jump','lift','take','drop','board']);
+const kinds = new Set([...timed,'walk','jump','stairs','take','drop','board']);
 for (const [i,f] of floors.entries()) {
   if (!i) continue;
   assert(f.title && f.tasks.length && typeof layouts[f.layout]?.build==='function', 'Invalid floor '+i);

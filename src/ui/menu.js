@@ -1,13 +1,7 @@
 'use strict';
-// Routes are entry points into the same campaign. Preview only rebuilds
-// geometry. Spawning, rewards and clocks start on deployment.
 const Menu={
- routes:[
-  {floor:1,radius:2.7,label:'Full climb',brief:'Cross the courtyard and climb all twelve floors to the rescue helicopter.'},
-  {floor:6,radius:3,label:'7 floors',brief:'Clear the ballroom of 12 infected, then fight through the upper floors.'},
-  {floor:12,radius:6,label:'Final stand',brief:'Call the helicopter and survive 35 seconds before boarding.'}
- ],
- screen:'loading',route:0,scenery:0,clock:0,lastFrame:null,buttons:[],
+ routes:[{floor:1,radius:2.7},{floor:6,radius:3},{floor:12,radius:6}],
+ screen:'loading',scenery:0,clock:0,lastFrame:null,
  defaults:{volume:100,sensitivity:100,quality:1,motion:!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,operator:0},
  init(){
   let saved;
@@ -31,14 +25,7 @@ const Menu={
    if(paused&&!window.confirm('End this run and return to the main menu?'))return;
    this.home()
   };
-  $('start').onclick=()=>this.screen==='home'?this.show('maps'):deploy();
-  $('deploy').onclick=deploy;
-  this.buttons=this.routes.map(({floor,label},i)=>{
-   const b=document.createElement('button');
-   b.innerHTML='<span>'+label+'</span>'+String(floor).padStart(2,'0')+'　'+floors[floor].title;
-   b.onclick=()=>this.select(i);
-   $('routes').appendChild(b);return b
-  });
+  $('start').onclick=deploy;
   $('menu').classList.add('loaded');
   $('start').disabled=false;
   this.apply();this.home()
@@ -68,40 +55,31 @@ const Menu={
  },
  show(screen){
   this.screen=screen;
-  const home=screen==='home',maps=screen==='maps',options=screen==='options';
+  const home=screen==='home',options=screen==='options';
   const still=paused||screen==='result'||(options&&this.previous==='result');
   $('menu').hidden=false;$('menu').classList.toggle('still',still);
-  $('primary').hidden=maps||options;
+  $('primary').hidden=options;
   $('selector').hidden=!home;
-  $('options').hidden=!options;$('maps').hidden=!maps;
-  $('settings').hidden=false;$('leave').hidden=home;$('back').hidden=!options&&!maps;
+  $('options').hidden=!options;
+  $('settings').hidden=false;$('leave').hidden=home;$('back').hidden=!options;
   if(home){
    $('title').textContent='DEADSHIFT';$('start').textContent='Start';
-   $('brief').textContent='Climb twelve floors. Reach the rescue helicopter.'
+   $('brief').textContent='Hotel Orison  /  Twelve floors to rooftop rescue.'
   }
   if(still){$('location').textContent='F'+Tower.level+' / '+Tower.floor.title;return}
-  this.select(maps?this.route:this.scenery);
-  this.preview(0)
- },
- select(i){
-  if(this.screen==='maps'){
-   this.route=i;
-   this.buttons.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));
-   $('objective').textContent=this.routes[i].brief
-  }
-  const {floor}=this.routes[i];
+  const {floor}=this.routes[this.scenery];
   if(Tower.level!==floor){Tower.level=floor;Tower.build()}
   $('location').textContent='F'+String(floor).padStart(2,'0')+' / '+Tower.floor.title;
-  this.lastFrame=null
+  this.lastFrame=null;this.preview(0)
  },
  preview(now){
-  if(paused||!['home','maps','options'].includes(this.screen)||this.screen==='options'&&this.previous==='result')return;
+  if(paused||!['home','options'].includes(this.screen)||this.screen==='options'&&this.previous==='result')return;
   if(this.lastFrame!==null){
    if(!this.prefs.motion||now-this.lastFrame<40)return;
    this.clock+=min(.1,(now-this.lastFrame)/1000)
   }
   this.lastFrame=now;
-  const {radius,floor}=this.routes[this.screen==='maps'?this.route:this.scenery];
+  const {radius,floor}=this.routes[this.scenery];
   time=this.clock;yaw=.51+time*.105;pitch=floor===12?-.13:.08;
   x=-radius*sin(yaw);z=-radius*cos(yaw);eyeY=floor===12?2.4:1.55;
   render(true);

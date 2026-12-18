@@ -2,61 +2,61 @@
 
 [Play in your browser](https://andiliewantorosusanto.github.io/deadshift/)
 
-Choose **Start → Reception → Deploy** for the full run. Start at Hotel Orison reception and climb twelve floors to the rooftop. Reach the marked lift at the end of each combat floor. Gear and health carry over. Each ascent adds 8 points and restores up to 12 HP.
+Choose **Start** to begin at Hotel Orison reception. Finish each floor’s objective, then climb the stairs between the green lights. A fire door seals behind you on the landing. The route is one-way. Health, gear, magazine counts and points carry over to the rooftop.
 
 | Floor | Objective |
 | --- | --- |
-| 01 Reception | Cross the courtyard park and enter the north lift |
-| 02 Fire doors | Stay in each door ring for 5 and 7 seconds. Stepping out pauses progress |
-| 03 Laundry | Jump onto three marked carts while fighting |
-| 04 Infirmary | Heal and shop for 30 seconds |
-| 05 Room service | Return two batteries to the central station, one at a time |
-| 06 Ballroom | Defeat 12 infected |
-| 07 Blackout | Restore three circuits to light the suites |
-| 08 Maintenance | Land on three platforms and activate ventilation |
-| 09 Quarantine | Find two access items and hold the door controls |
-| 10 Sky lounge | Heal and shop for 25 seconds |
-| 11 Penthouse | Activate two transmitters and survive a 20-second lockdown |
-| 12 Rooftop | Call for rescue, survive 35 seconds and enter the boarding ring |
+| 01 Reception | Cross the courtyard park and reach the north stairs |
+| 02 Fire doors | Hold the two door controls for 5 and 7 seconds |
+| 03 Laundry | Sprint from the cart onto a pipe, cross the duct and drop onto the manifold before jumping up to the catwalk |
+| 04 Infirmary | Recover for up to 30 seconds |
+| 05 Room service | Follow the east runner and wind around the desk to retrieve the suite key |
+| 06 Ballroom | Defeat 12 infected of any type |
+| 07 Blackout | Restore three circuits |
+| 08 Maintenance | Jump from scaffold to truss, cross the duct and steam pipe and open the vents |
+| 09 Quarantine | Retrieve two keys and unlock two doors |
+| 10 Sky lounge | Recover for up to 25 seconds |
+| 11 Penthouse | Run through the west gallery and carry the radio to the roof antenna |
+| 12 Rooftop | Call for rescue, survive 35 seconds and board the helicopter |
 
-The recovery floors heal 7 HP per second, even in the shop. Their countdown continues while shopping. Close the shop and press E to leave early. Elsewhere the shop pauses the action.
+Use Shift and Space to leap from the edge of each obstacle. A successful landing changes the task text. Recovery heals 7 HP per second, including while browsing the armory. E stops the healing timer early and unlocks the stairs.
 
-The head is the only weak point for every enemy. Headshots kill only the zombie hit. Chain ruptures within 1.55 seconds for a streak. Each firearm keeps its own ammo count when you switch.
+## Encounters
 
-## Run economy
+Watch guest room windows, overhead hatches and rooftop vents. Fast infected can dodge sideways. A hit interrupts a sprint or dodge. Critical hits affect one target. Every kill counts, including a Skitter taken down with a single body shot.
 
-Carry two guns plus the permanent knife. Start with a Glock 17, 15 loaded and 30 in reserve. A kill pays 1 point, a headshot kill pays 2 total, and each ascent pays 8. Purchases and points reset on a new run.
+| First floor | Infected | HP | Base pace |
+| --- | --- | --- | --- |
+| 1 | Husk | 90 | 1.18 |
+| 1 | Feral | 70 | 2.35 |
+| 2 | Warden | 185 | 0.86 |
+| 4 | Bloat | 145 | 1.10 |
+| 5 | Skitter | 25 | 3.95 |
+| 6 | Reaper | 125 | 1.85 |
+| 8 | Bellman | 330 | 0.67 |
 
-Press **B** to pause and shop. Select with **1–6** or the wheel. **Enter** or left click buys and equips. **B** returns to play. The other keys apply immediately to the selected item.
+## Armory
 
-| Key | Action | Price |
-| --- | --- | --- |
-| D | Add 35% of base damage per level | 10 then 20 |
-| V | Increase projectile speed by 75% | 10 |
-| M | Install the signature modifier | 15 |
-| A | Add one magazine to reserve, capped at three | See below |
-| X twice | Sell a gun and discard all its ammo | Refund 60% of base value plus 60% of installed upgrades |
+Press **B** on a sealed stair landing or in a recovery room. Use the wheel or up/down arrows to browse, Enter or click to buy and equip, X twice to sell for 60%, and B to close. Sell the weapon occupying a slot before replacing it. You start with a Glock 17 and the permanent knife. Firearms have unlimited reserves and still require reloads.
 
-New purchases arrive loaded with zero reserve. The HUD shows loaded / reserve. Reloads draw from reserve, including partial refills. A shot in flight retains its original upgrades when you switch. The knife takes damage and signature upgrades only.
+Every 50 damage actually dealt earns 1 PT. Partial progress carries across hits and targets. Headshots award an extra point even if the enemy survives. A Glock headshot gives a second bonus point. Each weapon has fixed stats and an innate trait.
 
-| Slot | Weapon | Value | Ammo pack | Signature modifier |
-| --- | --- | --- | --- | --- |
-| 1 | AK-47 | 30 | 30 for 5 | Last Rites finishes enemies left at 25% health or less |
-| 2 | M4 | 50 | 30 for 5 | Crescendo doubles the third shot of a burst |
-| 3 | Glock 17 | 15 | 15 for 3 | Bounty adds 1 point per headshot kill |
-| 4 | Butterfly knife | Permanent | — | Siphon restores 18 HP per kill instead of 8 |
-| 5 | Wisp | 25 | 24 for 4 | Winter slows a target by 75% for two seconds |
-| 6 | Gravebell | 40 | 6 for 4 | Toll doubles damage against full-health enemies |
+| Key | Weapon | Price | Damage | Head | Trait |
+| --- | --- | --- | --- | --- | --- |
+| 1 | AK-47 | 30 | 49 | ×2.5 | Finishes targets left at or below 25% HP |
+| 1 | M4 | 50 | 36 | ×2 | Third burst shot deals double damage |
+| 1 | Wisp | 25 | 26 | ×3 | Slows targets by 75% for two seconds |
+| 2 | Glock 17 | 15 | 54 | ×2 | Extra headshot point |
+| 2 | Gravebell | 40 | 112 | ×1.5 | Double damage against full-health enemies |
+| 3 | Butterfly knife | Permanent | 98 | ×1.5 | Kills restore 18 HP |
 
 ## Controls
 
 Use a desktop browser with WebGL 2 and hardware acceleration. Allow mouse capture after deployment.
 
-Choose Vale, Ash or Rook with the arrows under the 3D portrait or the keyboard’s left and right arrows. Your choice changes your first-person clothing. All survivors have the same abilities. The title camera circles a random location. Choose **Start** to preview each entry point and **Deploy** to begin.
+Choose Vale, Ash or Rook with the arrows under the 3D portrait or the keyboard’s left and right arrows. Your choice changes your first-person clothing. All survivors have the same abilities. The title camera circles a random location. Retry starts a fresh run at reception.
 
-Reception starts on floor 1. Ballroom starts on floor 6 and Rooftop goes straight to extraction on floor 12. Each route starts with fresh gear and zero points. Retry starts at your selected entry point.
-
-**Settings** controls volume, mouse sensitivity, render scale and menu motion. Settings and survivor selection are saved in this browser when local storage is available. Escape backs out of settings or map selection. From pause, Resume preserves your run and Main menu ends it after confirmation.
+**Settings** controls volume, mouse sensitivity, render scale and menu motion. Settings and survivor selection are saved in this browser when local storage is available. Escape backs out of settings. From pause, Resume preserves your run and Main menu ends it after confirmation.
 
 | Action | Control |
 | --- | --- |
@@ -68,12 +68,12 @@ Reception starts on floor 1. Ballroom starts on floor 6 and Rooftop goes straigh
 | Focus | Right click |
 | Toggle flashlight | F |
 | Reload | R |
-| Switch weapons | 1–6 or mouse wheel |
+| Switch weapons | 1 primary, 2 secondary, 3 knife or mouse wheel |
 | Inspect the current weapon | V |
 | Pause | Escape |
 | Diagnostics | F3 |
 | Cycle resolution | F4 |
-| Spawn five enemies with diagnostics on | F6 |
+| Request a wave at available entries with diagnostics on | F6 |
 
 ## Local development
 

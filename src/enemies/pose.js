@@ -15,17 +15,18 @@ function pose(e){
  const drag=(.5+.5*sin(q*1.97+e.variation*8));
  const sway=.032*weight*speed+.009*sin(q*1.5);
  const h=-.043-.027*abs(sw)*speed-.029*max(0,sw*side)-.044*attack;
- const lean=t.lean+.083*drag+.34*attack-hitBack;
+ const lean=(e.sprint?.17:0)+t.lean+.083*drag+.34*attack-hitBack;
  const bones=[];
  function joint(id,parent,yaw=0,pitch=0,roll=0){
   const v=pivots[id],f=frame(parent,v,yaw,pitch,roll);
   f[0]=apply(f,[-v[0],-v[1],-v[2]]);
   bones[id]=f
  }
- const world=frame(root,[e.x,.01,e.z],a);
+ const vault=e.air?1.27*max(0,1-e.fall/.64):0;
+ const world=frame(root,[e.x+(e.sx||0)*vault,.01+(e.air||0)+(e.hop||0),e.z+(e.sz||0)*vault],a);
  const base=frame(world,[sway*s,h*s+.13*fall,-.04*fall],0,1.53*fall,.15*side*fall);
  for(let i=1;i<4;i++)base[i]=base[i].map(n=>n*s);
- joint(0,base,-.075*sw*speed,0,-.042*weight*speed);
+ joint(0,base,-.075*sw*speed,0,-.042*weight*speed+(e.hop||0)*(e.lane||0)*.47);
  joint(1,bones[0],.219*sw*speed+.076*sin(q*1.53),-lean*alive,.085*weight*speed+.062*side);
  joint(2,bones[1],-.053*sw,-.09*alive,-.086*side);
  joint(3,bones[2],-.09*sw+.205*sin(q*1.23+side)+.057*sin(phase*2),lean*.75+.038+.084*sin(phase+.8)+hitBack*1.57,.125*sin(q*1.71+side)+side*.107);

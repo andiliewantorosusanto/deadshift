@@ -15,7 +15,7 @@ function step(dt){
  pitch=clamp(pitch+dt*1.2*((keys.ArrowUp?1:0)-(keys.ArrowDown?1:0)),-1.29,1.29);
  let u=(keys.KeyD?1:0)-(keys.KeyA?1:0),v=(keys.KeyW?1:0)-(keys.KeyS?1:0),speed=(aim?2.7:keys.ShiftLeft?6.2:4.25)*dt/max(1,hypot(u,v));
  Tower.move(dt,(v*sin(yaw)+u*cos(yaw))*speed,(v*cos(yaw)-u*sin(yaw))*speed);
- Hotel.update(x,z);
+ Hotel.update(x,clamp(z,-15.45,15.45));
  View.update(dt,!!(u||v));
  if(u||v)walk+=speed*2.6;
  eyeY=1.58+Tower.y+.026*sin(walk*2);
@@ -26,10 +26,9 @@ function step(dt){
   if(before>.316&&reload<=.316){sound(164,68,.16,.28);sound(0,0,.09,.09,true)}
   if(before>.211&&reload<=.211)sound(240,777,.175,.09);
   if(!reload){
-   const n=min(Loadout.reserve[slot],weapons[slot].capacity-ammo);
-   ammo+=n;Loadout.reserve[slot]-=n;sound(120,530,.14,.15)
+   ammo=weapons[slot].capacity;sound(120,530,.14,.15)
   }}
- Loadout.trigger(dt);
+ if(Tower.safe)Loadout.release();else Loadout.trigger(dt);
  if(Loadout.shots.length)Loadout.shots=Loadout.shots.filter(s=>advanceShot(s,worldDt));
  dt=worldDt;
  Tower.wave(dt);
